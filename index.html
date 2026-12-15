@@ -1,615 +1,757 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AHGH [ Team ] — Event & Team Workspace</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
-  <style>
-    body { font-family: 'Inter', sans-serif; background: #f1f5f9; color: #0f172a; }
-    .paper { background: #ffffff; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06); }
-    .paper-note { background: #ffffff; border: 1px solid #e2e8f0; }
-    .editable { outline: none; border: 1px solid transparent; border-radius: 3px; padding: 2px 4px; min-height: 1.2em; }
-    .editable:focus { border: 1px solid #2563eb; background: #eff6ff; }
-    .editable-p:focus-within { background: #f8fafc; }
-    .tag { cursor: pointer; transition: all 0.15s; user-select: none; border-radius: 4px; padding: 2px 8px; font-size: 12px; font-weight: 600; }
-    .tag:focus { outline: 2px solid #2563eb; outline-offset: 1px; }
-    .hand { font-family: 'Patrick Hand', cursive; }
-    .full-height { min-height: 100vh; }
-    .resizable-textarea { resize: vertical; min-height: 60px; }
-    .section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin-bottom: 8px; }
-    .divider { height: 1px; background: #e2e8f0; margin: 16px 0; }
-  </style>
-</head>
-<body class="full-height antialiased select-text">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}</style>
+<title>AHGH Workshop Workspace</title>
+<meta name="claude:search" content="A workspace tab for running a workshop. Write notes and plans, move ideas to execution, assign tasks with deadlines, and manage people by sector.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#eef0f6; --surface:#fff; --sunk:#f4f5fa; --ink:#1c2140; --muted:#575d7a; --line:#d7dbea;
+  --accent:#2f43b0; --on-accent:#fff; --accent-soft:#e6e9fa; --margin:#d9577a;
+  --crit:#a81d43; --crit-soft:#fde4ea; --warn:#855000; --warn-soft:#ffefcc; --good:#17683f; --good-soft:#daf2e5;
+  --display:"Bricolage Grotesque","Trebuchet MS",sans-serif; --body:"Figtree",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111327; --surface:#1a1d37; --sunk:#14172e; --ink:#e9ebf8; --muted:#a4aacb; --line:#30355b;
+  --accent:#97a6ff; --on-accent:#11142b; --accent-soft:#282e5e; --margin:#f28ba6;
+  --crit:#ff9db4; --crit-soft:#4a1b2b; --warn:#ffcd6b; --warn-soft:#42300c; --good:#83dcae; --good-soft:#143a29; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111327; --surface:#1a1d37; --sunk:#14172e; --ink:#e9ebf8; --muted:#a4aacb; --line:#30355b;
+  --accent:#97a6ff; --on-accent:#11142b; --accent-soft:#282e5e; --margin:#f28ba6;
+  --crit:#ff9db4; --crit-soft:#4a1b2b; --warn:#ffcd6b; --warn-soft:#42300c; --good:#83dcae; --good-soft:#143a29; color-scheme:dark}
 
-  <!-- Top Header: Event name, date, timing -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-6 py-3">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div class="flex items-center gap-2">
-          <span class="inline-flex items-center px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold tracking-tighter hand border border-slate-700">AHGH [ Team ]</span>
-          <span class="text-xs text-slate-500 font-medium">Covlnt × Farhan &amp; Anisha</span>
-        </div>
-        <div class="flex items-center gap-3">
-          <button id="copy-home-link-btn" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 border border-slate-200">Copy Home Link</button>
-          <button id="export-data-btn" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 border border-slate-200">Export Data</button>
-          <label class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 border border-slate-200 cursor-pointer">Upload Data
-            <input id="import-data-input" type="file" accept=".json" class="hidden" />
-          </label>
-        </div>
-      </div>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+.wrap{max-width:1240px;margin:0 auto;padding-block:24px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:30px}
+h2{font-size:20px}
+h3{font-size:15px;overflow-wrap:anywhere}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between;
+  border-left:3px solid var(--margin);padding-left:14px;margin-bottom:20px}
+.top p{margin:4px 0 0;color:var(--muted)}
+#sync{font-size:13px}
+
+.board{display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);
+  grid-template-areas:"notes people" "flow assigned"}
+#notesCard{grid-area:notes;align-self:stretch;display:flex;flex-direction:column}
+#peopleCol{grid-area:people}#flowCard{grid-area:flow}#assignedCard{grid-area:assigned}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+#peopleCol{display:grid;gap:16px;min-width:0}
+.head{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.head .chips{margin-left:auto}
+.sub{color:var(--muted);font-size:13px;margin:2px 0 8px;overflow-wrap:anywhere}
+
+button,.btn{font:600 13px/1.2 var(--body);color:var(--accent);background:var(--accent-soft);border:1px solid transparent;
+  border-radius:6px;padding:7px 10px;cursor:pointer;text-decoration:none;display:inline-block;max-width:100%;overflow-wrap:anywhere}
+button:hover,.btn:hover{border-color:var(--accent)}
+button.solid{background:var(--accent);color:var(--on-accent)}
+button.quiet{background:none;color:var(--muted);padding:5px 6px}
+button.quiet:hover{color:var(--accent)}
+button.add-new{background:none;border:1px dashed var(--line);color:var(--accent)}
+button.danger{background:var(--crit-soft);color:var(--crit)}
+button.text{background:none;border:0;padding:0;color:var(--ink);font:500 15px/1.45 var(--body);text-align:left;min-width:0}
+button.text:hover{color:var(--accent);text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{font:15px var(--body);color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none;margin:0;padding:0}
+.add{display:flex;gap:6px;margin-top:10px}
+.add button{flex:none}
+
+#notes{flex:1;min-height:320px;max-height:80vh;field-sizing:content;resize:vertical;line-height:1.7;padding:14px}
+
+ul{list-style:none;margin:0;padding:0}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.person{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:0 3px 0 4px;background:var(--sunk);max-width:100%}
+.person.on{border-color:var(--accent);background:var(--accent-soft)}
+.person .text{padding:4px 6px;font-size:14px}
+.count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sector{padding:10px 0;border-top:1px solid var(--line)}
+.sector-head{display:flex;align-items:center;gap:4px;margin-bottom:6px}
+
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lane{background:var(--sunk);border-radius:8px;padding:12px;min-width:0;display:flex;flex-direction:column}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;overflow-wrap:anywhere}
+.item .acts{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;background:var(--accent-soft);color:var(--accent);margin:4px 4px 0 0}
+.bucket.on{border-color:var(--accent)}
+.bucket-top{display:flex;align-items:center;gap:4px}
+.bucket-top .text{font-family:var(--display);font-weight:700}
+.bucket-top .add-new{margin-left:auto;flex:none}
+.bucket .sub{margin:4px 0 0}
+.empty{color:var(--muted);font-size:13px;margin:4px 0}
+
+.custom{background:var(--sunk);border-radius:8px;padding:12px;margin-bottom:12px}
+.custom h3{margin:10px 0 6px}
+.custom h3:first-child{margin-top:0}
+.filters{margin-bottom:8px}
+.filters button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.task{padding:12px 0;border-top:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
+.task .who{font-weight:600}
+.task .due,.task .extra{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.task.done .who{color:var(--muted)}
+.task .chips{margin-top:8px}
+select.status{width:auto;max-width:100%;padding:5px 8px;font-size:13px;font-weight:600;background:var(--accent-soft);color:var(--accent);border-color:transparent}
+select.status.good{background:var(--good-soft);color:var(--good)}
+select.status option{background:var(--surface);color:var(--ink)}
+.pill{font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap;background:var(--accent-soft);color:var(--accent)}
+.pill.crit{background:var(--crit-soft);color:var(--crit)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.drive{margin-top:12px;border-top:2px solid var(--margin);padding-top:12px}
+
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);width:min(460px,calc(100vw - 32px));padding:18px}
+dialog::backdrop{background:rgba(10,12,30,.55)}
+dialog label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+dialog fieldset{border:0;padding:0;margin:12px 0 0}
+dialog legend{font-size:13px;font-weight:600;margin-bottom:6px;padding:0}
+.pick{display:inline-flex!important;gap:6px;align-items:center;font-weight:400!important;margin:0 12px 6px 0!important}
+.dfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.dfoot .danger{margin-right:auto}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);
+  padding:9px 14px;border-radius:8px;font-size:14px;width:max-content;max-width:calc(100vw - 32px);z-index:5}
+body.ro .edit,body.loading .edit{display:none!important}
+body.ro select.status,body.loading select.status{pointer-events:none}
+
+@media (max-width:960px){
+  .board{grid-template-columns:minmax(0,1fr);grid-template-areas:"notes" "assigned" "flow" "people"}
+}
+@media (max-width:640px){
+  .flow{grid-template-columns:minmax(0,1fr)}
+  h1{font-size:25px}
+}
+</style>
+</head>
+<body>
+<script>
+window.WORKSPACE_STARTER = {
+  "links": {
+    "forms": {"label": "Google Forms", "url": "", "created": 1},
+    "sheets": {"label": "Google Sheets", "url": "", "created": 2}
+  },
+  "ideas": {
+    "i1": {"text": "Post for xyz inspiration", "stage": "idea", "people": [], "created": 3},
+    "i2": {"text": "Post like this", "stage": "idea", "people": [], "created": 4},
+    "i3": {"text": "Getting one onboard", "stage": "idea", "people": [], "created": 5}
+  },
+  "sectors": {
+    "core": {"name": "Core team", "created": 6},
+    "Marketing": {"name": "Marketing", "created": 7},
+    "Creativity": {"name": "Creativity", "created": 8},
+    "Editing": {"name": "Editing", "created": 9},
+    "Other": {"name": "Other", "created": 10}
+  },
+  "types": {
+    "Post": {"name": "Post", "people": [], "created": 11},
+    "Ad": {"name": "Ad", "people": [], "created": 12},
+    "Market": {"name": "Market", "people": [], "created": 13}
+  },
+  "statuses": {
+    "todo": {"name": "Not started", "done": false, "created": 14},
+    "working": {"name": "Working", "done": false, "created": 15},
+    "review": {"name": "In review", "done": false, "created": 16},
+    "done": {"name": "Done", "done": true, "created": 17}
+  },
+  "people": {
+    "farhan": {"name": "Farhan", "group": "Core team", "area": "Other", "created": 18},
+    "shreya": {"name": "Shreya", "group": "Core team", "area": "Other", "created": 19},
+    "anvesha": {"name": "Anvesha", "group": "Core team", "area": "Other", "created": 20},
+    "abc": {"name": "ABC", "group": "Intern", "area": "Marketing", "created": 21},
+    "fgh": {"name": "FGH", "group": "Intern", "area": "Creativity", "created": 22},
+    "mno": {"name": "MNO", "group": "Intern", "area": "Editing", "created": 23},
+    "cmn": {"name": "CMN", "group": "Intern", "area": "Other", "created": 24}
+  },
+  "tasks": {
+    "t1": {"title": "Post", "type": "Post", "who": ["abc"], "due": "2026-12-18T11:30:00.000Z", "brief": "", "workUrl": "", "done": false, "created": 25},
+    "t2": {"title": "Ad", "type": "Ad", "who": ["cmn"], "due": "2026-12-18T11:30:00.000Z", "brief": "", "workUrl": "", "done": false, "created": 26}
+  },
+  "meta": {"workspace": {"driveUrl": ""}, "notes": {"text": "1. All the teaching\n2. Personal branding\n3. "}}
+};
+</script>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 id="workspaceTitle">Workshop workspace</h1>
+      <p id="stats">Loading your work…</p>
     </div>
+    <p id="sync">Connecting…</p>
   </header>
 
-  <!-- Main Content: Full width, fills the page -->
-  <main id="app-content" class="max-w-7xl mx-auto px-6 py-6 min-h-[calc(100vh-140px)]">
-    
-    <!-- Event Header Row: Name, Date, Timing -->
-    <div class="bg-white border border-slate-200 rounded-xl p-5 mb-6 shadow-sm paper">
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-start">
-        <div>
-          <div class="section-title">Event Name</div>
-          <div class="editable-p" contenteditable="true" data-field="eventName" placeholder="e.g., Workshop">Workshop</div>
-        </div>
-        <div>
-          <div class="section-title">Date</div>
-          <div class="editable-p" contenteditable="true" data-field="eventDate" placeholder="e.g., Saturday, 19 Dec 2026">Saturday, 19 Dec 2026</div>
-        </div>
-        <div>
-          <div class="section-title">Timing</div>
-          <div class="editable-p" contenteditable="true" data-field="eventTiming" placeholder="e.g., 4:00 PM – 6:00 PM">4:00 PM – 6:00 PM</div>
-        </div>
-        <div class="flex items-end gap-2">
-          <div class="section-title hidden sm:block">Lead</div>
-          <div class="editable-p" contenteditable="true" data-field="eventLead" placeholder="e.g., Farhan">Farhan</div>
-        </div>
-      </div>
+  <main class="board">
+    <section class="card" id="notesCard">
+      <div class="head"><h2 id="notesTitle">Workshop notes</h2><span class="count" id="noteState" role="status"></span></div>
+      <textarea id="notes" aria-label="Workshop notes" maxlength="60000" disabled
+        placeholder="Type everything here: notes, ideas, plans and what we are going to do."></textarea>
+    </section>
+
+    <div id="peopleCol">
+      <section class="card">
+        <div class="head"><h2>Links</h2><button class="edit" id="addLink" type="button">Add link</button></div>
+        <ul id="links"></ul>
+      </section>
+      <section class="card">
+        <div class="head"><h2>Team</h2><button class="edit" id="addSector" type="button">+ Add sector</button></div>
+        <div id="sectors"></div>
+      </section>
     </div>
 
-    <!-- Google Forms & Sheet Links (top of tab) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm paper">
-        <div class="section-title">Google Form Link</div>
-        <div class="editable-p" contenteditable="true" data-field="formLink" placeholder="https://docs.google.com/forms/..."></div>
+    <section class="card" id="flowCard">
+      <div class="flow">
+        <div class="lane">
+          <h2>Ideas</h2><p class="sub">Anything worth trying</p>
+          <ul id="ideas"></ul>
+          <form class="add edit" id="ideaForm">
+            <input id="newIdea" aria-label="New idea" placeholder="New idea" autocomplete="off">
+            <button>Add</button>
+          </form>
+        </div>
+        <div class="lane">
+          <h2>Execution</h2><p class="sub">People needed here</p>
+          <ul id="execution"></ul>
+        </div>
+        <div class="lane">
+          <h2>Tasks</h2><p class="sub">Who is working on what</p>
+          <ul id="buckets"></ul>
+          <button class="add-new edit" id="addType" type="button">+ Add task type</button>
+        </div>
       </div>
-      <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm paper">
-        <div class="section-title">Google Sheet Link</div>
-        <div class="editable-p" contenteditable="true" data-field="sheetLink" placeholder="https://docs.google.com/spreadsheets/..."></div>
+    </section>
+
+    <section class="card" id="assignedCard">
+      <div class="head">
+        <h2>Task assigned</h2>
+        <div class="chips">
+          <button class="edit" id="customToggle" type="button" aria-expanded="false" aria-controls="custom">Customize</button>
+          <button id="docxAll" type="button">Open as .docx</button>
+        </div>
       </div>
-    </div>
-
-    <!-- Main Body: Left 55% | Right 45% -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      
-      <!-- LEFT COLUMN: 55% -->
-      <div class="lg:col-span-7 space-y-6">
-        
-        <!-- Workshop Note: What We Will Teach -->
-        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm paper-note">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <div class="section-title">What We Will Teach</div>
-              <h2 class="text-xl font-bold text-slate-900 hand leading-tight" contenteditable="true" data-field="teachingTitle" placeholder="What we will teach...">Curriculum & Key Points</h2>
-            </div>
-            <button id="toggle-teaching" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800" data-expanded="false">Read more ▾</button>
-          </div>
-          <div class="prose prose-sm max-w-none text-slate-700 leading-relaxed" contenteditable="true" data-field="teachingNote" id="teaching-note" placeholder="Write everything you will teach here — long lines, big notes, anything like a Word document. Add as many points as you want.">• Personal branding: how to build a personal brand so people remember your name when they see your face.
-• Curriculum point 2
-• Curriculum point 3</div>
-        </div>
-
-        <!-- Ideas Block (same width as workshop note) -->
-        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm paper-note">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <div class="section-title">Ideas</div>
-              <h2 class="text-xl font-bold text-slate-900 hand">Post & Ad Ideas</h2>
-            </div>
-            <button id="add-idea" class="text-xs font-semibold bg-indigo-600 text-white px-2 py-1 rounded hover:bg-indigo-700">+ Add Idea</button>
-          </div>
-          <div id="ideas-list" class="space-y-3">
-            <div class="flex items-start gap-3">
-              <div class="mt-1 w-5 h-5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold flex items-center justify-center shrink-0">1</div>
-              <div class="flex-1">
-                <div contenteditable="true" data-field="idea" data-idx="0" class="editable-p text-slate-700">Create a launch post for the workshop</div>
-              </div>
-              <button data-del-idea="0" class="text-slate-400 hover:text-rose-600 text-xs font-bold ml-2">✕</button>
-            </div>
-          </div>
-        </div>
-
+      <div class="custom edit" id="custom" hidden>
+        <h3>Task types</h3><div class="chips" id="cTypes"></div>
+        <h3>Statuses</h3><div class="chips" id="cStatuses"></div>
+        <h3>Extra details on each task</h3><div class="chips" id="cFields"></div>
       </div>
-
-      <!-- RIGHT COLUMN: 45% -->
-      <div class="lg:col-span-5 space-y-6">
-        
-        <!-- Execution Table: tagged people involved -->
-        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm paper-note">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <div class="section-title">Execution</div>
-              <h2 class="text-xl font-bold text-slate-900 hand">People Involved</h2>
-            </div>
-            <button id="add-execution" class="text-xs font-semibold bg-indigo-600 text-white px-2 py-1 rounded hover:bg-indigo-700">+ Add</button>
-          </div>
-          <div id="execution-list" class="space-y-2">
-            <div class="flex items-center gap-3 border-b border-slate-100 pb-2">
-              <div contenteditable="true" data-field="execIdea" data-idx="0" class="editable-p text-slate-700 flex-1">Post about workshop</div>
-              <div contenteditable="true" data-field="execPerson" data-idx="0" class="tag bg-indigo-100 text-indigo-800 border border-indigo-200">Farhan</div>
-              <button data-del-exec="0" class="text-slate-400 hover:text-rose-600 text-xs font-bold">✕</button>
-            </div>
-            <div class="flex items-center gap-3 border-b border-slate-100 pb-2">
-              <div contenteditable="true" data-field="execIdea" data-idx="1" class="editable-p text-slate-700 flex-1">Ad design & marketing</div>
-              <div contenteditable="true" data-field="execPerson" data-idx="1" class="tag bg-rose-100 text-rose-800 border border-rose-200">Shreya</div>
-              <button data-del-exec="1" class="text-slate-400 hover:text-rose-600 text-xs font-bold">✕</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Main People: Farhan, Shreya, Anisha -->
-        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm paper-note">
-          <div class="section-title mb-3">Main People Working On This</div>
-          <div class="space-y-3" id="main-people-list">
-            <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100">
-              <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">F</div>
-              <div contenteditable="true" data-field="mainPerson" data-idx="0" class="editable-p font-semibold text-slate-800">Farhan</div>
-              <div class="text-xs text-slate-500 ml-auto">Lead</div>
-            </div>
-            <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100">
-              <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-700 text-xs font-bold flex items-center justify-center">S</div>
-              <div contenteditable="true" data-field="mainPerson" data-idx="1" class="editable-p font-semibold text-slate-800">Shreya</div>
-              <div class="text-xs text-slate-500 ml-auto">Coordination</div>
-            </div>
-            <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100">
-              <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">A</div>
-              <div contenteditable="true" data-field="mainPerson" data-idx="2" class="editable-p font-semibold text-slate-800">Anisha</div>
-              <div class="text-xs text-slate-500 ml-auto">Reviewer</div>
-            </div>
-          </div>
-          <button id="add-main-person" class="mt-3 text-xs font-semibold bg-indigo-600 text-white px-2.5 py-1.5 rounded hover:bg-indigo-700">+ Add Person</button>
-        </div>
-
-        <!-- Roles: Interns, Marketing, Creative, Editor -->
-        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm paper-note">
-          <div class="section-title mb-3">Team Roles (Interns, Marketing, Creative, Editor)</div>
-          <div class="space-y-3" id="roles-list">
-            <div class="flex items-center gap-3 border-b border-slate-100 pb-2">
-              <div contenteditable="true" data-field="roleName" data-idx="0" class="editable-p text-slate-700 w-1/3">ABC</div>
-              <div contenteditable="true" data-field="roleType" data-idx="0" class="tag bg-indigo-100 text-indigo-800 border border-indigo-200 w-1/3">Marketing</div>
-              <button data-del-role="0" class="text-slate-400 hover:text-rose-600 text-xs font-bold ml-auto">✕</button>
-            </div>
-            <div class="flex items-center gap-3 border-b border-slate-100 pb-2">
-              <div contenteditable="true" data-field="roleName" data-idx="1" class="editable-p text-slate-700 w-1/3">FGH</div>
-              <div contenteditable="true" data-field="roleType" data-idx="1" class="tag bg-purple-100 text-purple-800 border border-purple-200 w-1/3">Creative</div>
-              <button data-del-role="1" class="text-slate-400 hover:text-rose-600 text-xs font-bold ml-auto">✕</button>
-            </div>
-            <div class="flex items-center gap-3 border-b border-slate-100 pb-2">
-              <div contenteditable="true" data-field="roleName" data-idx="2" class="editable-p text-slate-700 w-1/3">Editor One</div>
-              <div contenteditable="true" data-field="roleType" data-idx="2" class="tag bg-emerald-100 text-emerald-800 border border-emerald-200 w-1/3">Editor</div>
-              <button data-del-role="2" class="text-slate-400 hover:text-rose-600 text-xs font-bold ml-auto">✕</button>
-            </div>
-          </div>
-          <button id="add-role" class="mt-3 text-xs font-semibold bg-indigo-600 text-white px-2.5 py-1.5 rounded hover:bg-indigo-700">+ Add Role</button>
-        </div>
-
-        <!-- Task Assigned Table: names, tasks, deadlines -->
-        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm paper-note">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <div class="section-title">Task Assigned</div>
-              <h2 class="text-xl font-bold text-slate-900 hand">Deadlines & Delivery</h2>
-            </div>
-            <button id="add-task" class="text-xs font-semibold bg-indigo-600 text-white px-2 py-1 rounded hover:bg-indigo-700">+ Add Task</button>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm border-collapse">
-              <thead>
-                <tr class="border-b border-slate-200">
-                  <th class="pb-2 text-xs font-semibold text-slate-500 uppercase">Name</th>
-                  <th class="pb-2 text-xs font-semibold text-slate-500 uppercase">Task Assigned</th>
-                  <th class="pb-2 text-xs font-semibold text-slate-500 uppercase">Deadline Time</th>
-                  <th class="pb-2 text-xs font-semibold text-slate-500 uppercase" style="width: 60px;"></th>
-                </tr>
-              </thead>
-              <tbody id="tasks-table-body" class="divide-y divide-slate-100">
-                <tr>
-                  <td class="py-3">
-                    <div contenteditable="true" data-field="taskName" data-idx="0" class="editable-p text-slate-700 font-medium">ABC</div>
-                  </td>
-                  <td class="py-3">
-                    <div contenteditable="true" data-field="taskText" data-idx="0" class="editable-p text-slate-700">Post the workshop announcement</div>
-                  </td>
-                  <td class="py-3">
-                    <div contenteditable="true" data-field="taskDeadline" data-idx="0" class="editable-p text-slate-700">5 pm</div>
-                  </td>
-                  <td class="py-3">
-                    <button data-del-task="0" class="text-slate-400 hover:text-rose-600 text-xs font-bold">✕</button>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="py-3">
-                    <div contenteditable="true" data-field="taskName" data-idx="1" class="editable-p text-slate-700 font-medium">CM</div>
-                  </td>
-                  <td class="py-3">
-                    <div contenteditable="true" data-field="taskText" data-idx="1" class="editable-p text-slate-700">Design the ad</div>
-                  </td>
-                  <td class="py-3">
-                    <div contenteditable="true" data-field="taskDeadline" data-idx="1" class="editable-p text-slate-700">12 pm</div>
-                  </td>
-                  <td class="py-3">
-                    <button data-del-task="1" class="text-slate-400 hover:text-rose-600 text-xs font-bold">✕</button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Google Drive Link (bottom of right column) -->
-        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm paper-note">
-          <div class="section-title mb-3">Google Drive — Publish All Work Here</div>
-          <div class="flex gap-2">
-            <div contenteditable="true" data-field="driveLink" class="editable-p flex-1 text-slate-700" placeholder="https://drive.google.com/..."></div>
-            <button id="open-drive" class="text-xs font-semibold bg-slate-100 text-slate-700 px-3 py-1.5 rounded hover:bg-slate-200 border border-slate-200">Open</button>
-          </div>
-          <div class="mt-2 text-xs text-slate-500">All completed work, posts, and ads get published to this Drive folder.</div>
-        </div>
-
+      <div class="filters chips" id="filters"></div>
+      <ul id="tasks"></ul>
+      <button class="solid edit" id="addTask" type="button">Assign a task</button>
+      <div class="drive">
+        <h3>Work uploaded → Google Drive</h3>
+        <p class="sub" id="driveNote"></p>
+        <div class="chips" id="drive"></div>
       </div>
-    </div>
-
+    </section>
   </main>
+</div>
 
-  <script>
-    const STORAGE_KEY = 'ahgh_workspace_notes_v1';
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form id="dlgForm" novalidate>
+    <h2 id="dlgTitle"></h2>
+    <div id="dlgFields"></div>
+    <div class="dfoot">
+      <button type="button" class="danger" id="dlgDelete">Delete</button>
+      <button type="button" class="quiet" id="dlgCancel">Cancel</button>
+      <button class="solid">Save</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
 
-    const defaultState = {
-      eventName: 'Workshop',
-      eventDate: 'Saturday, 19 Dec 2026',
-      eventTiming: '4:00 PM – 6:00 PM',
-      eventLead: 'Farhan',
-      formLink: '',
-      sheetLink: '',
-      teachingTitle: 'Curriculum & Key Points',
-      teachingNote: '• Personal branding: how to build a personal brand so people remember your name when they see your face.\n• Curriculum point 2\n• Curriculum point 3',
-      teachingExpanded: false,
-      ideas: ['Create a launch post for the workshop', 'Design announcement reel', 'WhatsApp group onboarding message'],
-      execution: [
-        { idea: 'Post about workshop', person: 'Farhan' },
-        { idea: 'Ad design & marketing', person: 'Shreya' },
-        { idea: 'Registration form setup', person: 'Anisha' }
-      ],
-      mainPeople: ['Farhan', 'Shreya', 'Anisha'],
-      roles: [
-        { name: 'ABC', type: 'Marketing' },
-        { name: 'FGH', type: 'Creative' },
-        { name: 'Editor One', type: 'Editor' }
-      ],
-      tasks: [
-        { name: 'ABC', text: 'Post the workshop announcement', deadline: '5 pm' },
-        { name: 'CM', text: 'Design the ad', deadline: '12 pm' },
-        { name: 'Intern', text: 'Add attendees to WhatsApp group', deadline: '18' }
-      ],
-      driveLink: ''
-    };
+<script>
+(() => {
+'use strict';
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return { ...defaultState, ...parsed };
-        }
-      } catch (e) {}
-      return { ...defaultState };
+/* ---------- state ----------
+   Everything you can customize (sectors, task types, statuses, extra details) is data, not code. */
+const COLLECTIONS = ['links', 'ideas', 'people', 'sectors', 'types', 'statuses', 'fields', 'tasks', 'meta'];
+const LOCAL_KEY = 'workshop-workspace-v1';
+const state = Object.fromEntries(COLLECTIONS.map(c => [c, {}]));
+const view = { type: '', person: '', showDone: false };
+let store = null;
+
+const $ = id => document.getElementById(id);
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const list = c => Object.entries(state[c]).map(([id, d]) => ({ ...d, id }))
+  .sort((a, b) => (a.created || 0) - (b.created || 0) || a.id.localeCompare(b.id));
+const meta = () => state.meta.workspace || {};
+const nameIn = (c, id) => (state[c][id] || {}).name || '';
+const personName = id => nameIn('people', id);
+const names = ids => (ids || []).map(personName).filter(Boolean).join(', ') || 'Unassigned';
+const typeName = id => nameIn('types', id) || 'Task';
+const sectorOf = p => p.sector || (p.group === 'Core team' ? 'core' : p.area || 'Other');
+const statusId = t => t.status || (t.done ? 'done' : 'todo');
+const isDone = t => !!(state.statuses[statusId(t)] || {}).done;
+const options = c => list(c).map(x => [x.id, x.name]);
+
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === false || v == null) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k in el && typeof v !== 'string') el[k] = v;
+    else el.setAttribute(k, v);
+  }
+  el.append(...kids.filter(k => k != null && k !== false));
+  return el;
+}
+const button = (label, onclick, props = {}) => h('button', { type: 'button', onclick, ...props }, label);
+const fill = (id, nodes, emptyText) =>
+  $(id).replaceChildren(...(nodes.length ? nodes : emptyText ? [h('li', { class: 'empty' }, emptyText)] : []));
+
+function safeUrl(raw) {
+  let s = String(raw || '').trim();
+  if (!s) return '';
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = 'https://' + s;
+  s = s.replace(/^http:/i, 'https:');
+  try { const u = new URL(s); return u.protocol === 'https:' && u.hostname.includes('.') ? u.href : ''; }
+  catch { return ''; }
+}
+
+const formatDue = iso => new Date(iso).toLocaleString('en-IN',
+  { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+const toInput = iso => {
+  if (!iso) return '';
+  const d = new Date(iso), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+};
+
+function timeLeft(t) {
+  if (isDone(t)) return null;
+  if (t.workUrl) return ['Work submitted', ''];
+  if (!t.due) return null;
+  const ms = new Date(t.due) - Date.now();
+  const hours = Math.floor(Math.abs(ms) / 36e5);
+  const span = hours >= 48 ? Math.floor(hours / 24) + ' days' : hours >= 1 ? hours + ' h' : 'under 1 h';
+  if (ms < 0) return ['Overdue by ' + span, 'crit'];
+  return [span + ' left', ms < 48 * 36e5 ? 'warn' : ''];
+}
+
+let toastTimer;
+function toast(message) {
+  const el = $('toast');
+  el.textContent = message; el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 3500);
+}
+
+function ready(message) {
+  document.body.classList.remove('loading');
+  $('notes').disabled = false;
+  $('notes').readOnly = document.body.classList.contains('ro');
+  $('sync').textContent = document.body.classList.contains('ro') ? 'View only' : message;
+}
+
+function localStore(message) {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(LOCAL_KEY)); } catch {}
+  const starter = window.WORKSPACE_STARTER || {};
+  COLLECTIONS.forEach(c => { state[c] = { ...((saved && saved[c]) || starter[c] || {}) }; });
+  const persist = () => {
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); }
+    catch { toast('This browser is blocking storage, so changes will be lost on reload.'); }
+  };
+  ready(message);
+  return {
+    async set(c, id, doc) { state[c][id] = doc; persist(); render(); },
+    async remove(c, id) { delete state[c][id]; persist(); render(); }
+  };
+}
+
+async function write(action) {
+  try { await action(); return true; }
+  catch (e) {
+    toast(e && e.code === 'quota_exceeded' ? 'Storage is full. Delete old tasks and try again.'
+      : 'That didn’t save. Check your access and try again.');
+    return false;
+  }
+}
+const save = (c, id, doc) => write(() => { const { id: _drop, ...body } = doc; return store.set(c, id, body); });
+const remove = (c, id) => write(() => store.remove(c, id));
+const create = (c, doc) => save(c, newId(), { ...doc, created: Date.now() });
+const canWrite = () => !document.body.classList.contains('ro') && !document.body.classList.contains('loading');
+
+let noteDirty = false, noteSaving = false, noteTimer;
+async function saveNotes() {
+  clearTimeout(noteTimer);
+  if (!noteDirty || noteSaving || !canWrite()) return;
+  const text = $('notes').value;
+  noteSaving = true;
+  $('noteState').textContent = 'Saving…';
+  const ok = await save('meta', 'notes', { text });
+  noteSaving = false;
+  if (!ok) { $('noteState').textContent = 'Not saved. Copy your text somewhere safe.'; return; }
+  if ($('notes').value !== text) return saveNotes();
+  noteDirty = false;
+  $('noteState').textContent = 'Saved';
+}
+$('notes').addEventListener('input', () => {
+  noteDirty = true;
+  $('noteState').textContent = 'Typing…';
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(saveNotes, 900);
+});
+$('notes').addEventListener('blur', saveNotes);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveNotes(); });
+
+let editing = null;
+function openEditor({ title, fields, onSave, onDelete }) {
+  editing = { fields, onSave, onDelete };
+  $('dlgTitle').textContent = title;
+  $('dlgFields').replaceChildren(...fields.map(f => {
+    const id = 'f-' + f.key;
+    if (f.type === 'people') {
+      const people = list('people');
+      return h('fieldset', {}, h('legend', {}, f.label),
+        ...(people.length ? people.map(p => h('label', { class: 'pick' },
+          h('input', { type: 'checkbox', name: f.key, value: p.id, checked: (f.value || []).includes(p.id) }), p.name))
+          : [h('span', { class: 'empty' }, 'Add people in the Team box first.')]));
     }
-
-    let state = loadState();
-
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    if (f.type === 'check') {
+      return h('label', { class: 'pick' }, h('input', { type: 'checkbox', id, checked: !!f.value }), f.label);
     }
+    let input;
+    if (f.type === 'select') {
+      input = h('select', { id }, ...f.options.map(o => {
+        const [value, label] = Array.isArray(o) ? o : [o, o || '—'];
+        return h('option', { value }, label);
+      }));
+    } else if (f.type === 'textarea') input = h('textarea', { id, rows: '4' });
+    else input = h('input', { id, type: f.type || 'text', autocomplete: 'off' });
+    input.value = f.value || '';
+    return h('div', {}, h('label', { for: id }, f.label), input);
+  }));
+  $('dlgDelete').hidden = !onDelete;
+  $('dlgDelete').textContent = 'Delete';
+  $('dlg').showModal();
+}
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+$('dlgCancel').onclick = () => $('dlg').close();
+$('dlgDelete').onclick = () => {
+  const b = $('dlgDelete');
+  if (b.textContent === 'Delete') { b.textContent = 'Press again to delete'; return; }
+  $('dlg').close(); editing.onDelete();
+};
+$('dlgForm').onsubmit = async e => {
+  e.preventDefault();
+  const out = {};
+  for (const f of editing.fields) {
+    if (f.type === 'people') {
+      out[f.key] = [...$('dlgFields').querySelectorAll(`input[name="${f.key}"]:checked`)].map(i => i.value);
+      continue;
     }
+    if (f.type === 'check') { out[f.key] = $('f-' + f.key).checked; continue; }
+    const value = $('f-' + f.key).value.trim();
+    if (f.required && !value) { toast(f.label + ' is empty.'); return; }
+    if (f.type === 'url' && value && !safeUrl(value)) { toast('That doesn’t look like a web link.'); return; }
+    out[f.key] = f.type === 'url' ? safeUrl(value) : value;
+  }
+  $('dlg').close();
+  await editing.onSave(out);
+};
 
-    function render() {
-      // Header fields
-      document.querySelectorAll('[contenteditable][data-field]').forEach(el => {
-        const field = el.getAttribute('data-field');
-        const idx = el.getAttribute('data-idx');
-        let val;
-        if (idx !== null) {
-          const arr = state[field];
-          val = arr ? arr[idx] : '';
-        } else {
-          val = state[field];
+function editItem(collection, item, what, fields, blocked) {
+  openEditor({
+    title: (item ? 'Edit ' : 'Add ') + what,
+    fields: fields.map(f => ({ ...f, value: item ? item[f.key] : f.value })),
+    onSave: v => item ? save(collection, item.id, { ...item, ...v }) : create(collection, v),
+    onDelete: item && (() => {
+      const reason = blocked && blocked(item);
+      if (reason) return toast(reason);
+      return remove(collection, item.id);
+    })
+  });
+}
+const NAME = { key: 'name', label: 'Name', required: true };
+const inUse = (matches, what) => {
+  const n = list('tasks').filter(matches).length;
+  return n ? `${n} ${n === 1 ? 'task uses' : 'tasks use'} this ${what}. Change ${n === 1 ? 'it' : 'them'} first.` : '';
+};
+
+const editLink = l => editItem('links', l, 'link',
+  [{ key: 'label', label: 'Name', required: true }, { key: 'url', label: 'Link', type: 'url' }]);
+const editSector = s => editItem('sectors', s, 'sector', [NAME],
+  x => list('people').some(p => sectorOf(p) === x.id) ? 'Move or delete the people in this sector first.' : '');
+const editType = t => editItem('types', t, 'task type',
+  [NAME, { key: 'people', label: 'Who works on this', type: 'people' }],
+  x => list('types').length < 2 ? 'Keep at least one task type.' : inUse(task => task.type === x.id, 'type'));
+const editStatus = s => editItem('statuses', s, 'status',
+  [NAME, { key: 'done', label: 'This status means the task is finished', type: 'check' }],
+  x => list('statuses').length < 2 ? 'Keep at least one status.' : inUse(task => statusId(task) === x.id, 'status'));
+const editField = f => editItem('fields', f, 'extra detail',
+  [NAME, { key: 'kind', label: 'Answer', type: 'select', options: ['Text', 'Yes / No'], value: 'Text' }]);
+
+function editPerson(p, sector) {
+  if (!list('sectors').length) return toast('Add a sector first.');
+  openEditor({
+    title: p ? 'Edit person' : 'Add person',
+    fields: [{ key: 'name', label: 'Name', value: p && p.name, required: true },
+             { key: 'sector', label: 'Sector', type: 'select', options: options('sectors'), value: p ? sectorOf(p) : sector }],
+    onSave: v => p ? save('people', p.id, { ...p, ...v }) : create('people', v),
+    onDelete: p && (() => { if (view.person === p.id) view.person = ''; return remove('people', p.id); })
+  });
+}
+
+const editIdea = i => openEditor({
+  title: i.stage === 'execution' ? 'Plan this idea' : 'Edit idea',
+  fields: [{ key: 'text', label: 'Idea', value: i.text, required: true },
+           { key: 'people', label: 'People needed', type: 'people', value: i.people }],
+  onSave: v => save('ideas', i.id, { ...i, ...v }), onDelete: () => remove('ideas', i.id)
+});
+
+function editTask(t, preset = {}, after) {
+  const types = list('types');
+  if (!types.length) return toast('Add a task type first.');
+  const d = t || preset, extra = d.extra || {}, custom = list('fields');
+  openEditor({
+    title: t ? 'Edit task' : 'Assign a task',
+    fields: [
+      { key: 'title', label: 'Task', value: d.title, required: true },
+      { key: 'type', label: 'Type', type: 'select', options: options('types'), value: d.type || types[0].id },
+      { key: 'who', label: 'Assign to', type: 'people', value: d.who },
+      { key: 'due', label: 'Deadline', type: 'datetime-local', value: toInput(d.due) },
+      { key: 'status', label: 'Status', type: 'select', options: options('statuses'), value: t ? statusId(t) : (list('statuses')[0] || {}).id },
+      ...custom.map(f => ({ key: 'x_' + f.id, label: f.name, value: extra[f.id],
+        ...(f.kind === 'Yes / No' ? { type: 'select', options: ['', 'Yes', 'No'] } : {}) })),
+      { key: 'brief', label: 'Brief', type: 'textarea', value: d.brief },
+      { key: 'workUrl', label: 'Finished work (Google Drive link)', type: 'url', value: d.workUrl }
+    ],
+    onSave: async v => {
+      v.due = v.due ? new Date(v.due).toISOString() : '';
+      v.extra = { ...extra };
+      custom.forEach(f => { v.extra[f.id] = v['x_' + f.id]; delete v['x_' + f.id]; });
+      const ok = t ? await save('tasks', t.id, { ...t, ...v }) : await create('tasks', v);
+      if (ok && after) await after();
+    },
+    onDelete: t && (() => remove('tasks', t.id))
+  });
+}
+
+const addWorkLink = t => openEditor({
+  title: 'Add finished work',
+  fields: [{ key: 'workUrl', label: 'Google Drive link', type: 'url', value: t.workUrl, required: true }],
+  onSave: v => save('tasks', t.id, { ...t, ...v })
+});
+
+function render() {
+  if (view.type && !state.types[view.type]) view.type = '';
+  const tasks = list('tasks'), people = list('people'), ideas = list('ideas');
+  const open = tasks.filter(t => !isDone(t));
+  const overdue = open.filter(t => !t.workUrl && t.due && new Date(t.due) < Date.now()).length;
+  const review = open.filter(t => t.workUrl).length;
+  const next = open.filter(t => !t.workUrl && t.due && new Date(t.due) >= Date.now())
+    .sort((a, b) => a.due.localeCompare(b.due))[0];
+  $('stats').textContent = [
+    open.length + (open.length === 1 ? ' open task' : ' open tasks'),
+    overdue && overdue + ' overdue',
+    review && review + ' to review',
+    next && 'next deadline ' + formatDue(next.due)
+  ].filter(Boolean).join(' · ');
+
+  if (!noteDirty && document.activeElement !== $('notes')) $('notes').value = (state.meta.notes || {}).text || '';
+
+  fill('links', list('links').map(l => h('li', { class: 'row' },
+    safeUrl(l.url) ? h('a', { class: 'btn', href: safeUrl(l.url), target: '_blank', rel: 'noopener' }, l.label + ' ↗')
+      : h('span', {}, l.label + ' ', h('span', { class: 'count' }, '(no link yet)')),
+    button('Edit', () => editLink(l), { class: 'quiet edit' }))), 'No links yet.');
+
+  renderTeam(people, open);
+
+  fill('ideas', ideas.filter(i => (i.stage || 'idea') === 'idea').map(i => h('li', { class: 'item' },
+    button(i.text, () => canWrite() && editIdea(i), { class: 'text' }),
+    h('div', { class: 'acts edit' }, button('Execute →', () => save('ideas', i.id, { ...i, stage: 'execution' }))))),
+    'No ideas waiting.');
+
+  fill('execution', ideas.filter(i => i.stage === 'execution').map(i => h('li', { class: 'item' },
+    button(i.text, () => canWrite() && editIdea(i), { class: 'text' }),
+    h('div', {}, ...(i.people || []).map(personName).filter(Boolean).map(n => h('span', { class: 'tag' }, n))),
+    h('div', { class: 'acts edit' },
+      button('Pick people', () => editIdea(i)),
+      button('Make task →', () => editTask(null, { title: i.text, who: i.people },
+        () => save('ideas', i.id, { ...i, stage: 'tasked' }))),
+      button('Back', () => save('ideas', i.id, { ...i, stage: 'idea' }), { class: 'quiet' })))),
+    'Press “Execute” on an idea to plan it here.');
+
+  fill('buckets', list('types').map(type => {
+    const mine = tasks.filter(t => t.type === type.id);
+    const left = mine.filter(t => !isDone(t)), done = mine.length - left.length;
+    const working = [...new Set([...(type.people || []), ...left.flatMap(t => t.who || [])])].map(personName).filter(Boolean);
+    const progress = !mine.length ? 'No tasks yet' : !left.length ? 'All done ✓' : `${left.length} open, ${done} done`;
+    return h('li', { class: 'item bucket' + (view.type === type.id ? ' on' : '') },
+      h('div', { class: 'bucket-top' },
+        button(type.name, () => { view.type = view.type === type.id ? '' : type.id; render(); },
+          { class: 'text', 'aria-pressed': String(view.type === type.id) }),
+        button('✎', () => editType(type), { class: 'quiet edit', 'aria-label': 'Edit ' + type.name }),
+        button('+ New', () => editTask(null, { type: type.id, who: type.people }),
+          { class: 'add-new edit', 'aria-label': 'New ' + type.name + ' task' })),
+      h('p', { class: 'sub' }, progress),
+      h('p', { class: 'sub' }, working.length ? 'Working: ' + working.join(', ') : 'Nobody on it yet'));
+  }), 'No task types yet.');
+
+  const manage = (id, collection, edit, what) => $(id).replaceChildren(
+    ...list(collection).map(x => button(x.name + ' ✎', () => edit(x))),
+    button('+ Add ' + what, () => edit(null), { class: 'add-new' }));
+  manage('cTypes', 'types', editType, 'type');
+  manage('cStatuses', 'statuses', editStatus, 'status');
+  manage('cFields', 'fields', editField, 'detail');
+
+  renderTasks(tasks);
+
+  const driveUrl = safeUrl(meta().driveUrl);
+  $('driveNote').textContent = review ? review + ' waiting for your review' : 'Nothing waiting for review';
+  $('drive').replaceChildren(
+    ...(driveUrl ? [h('a', { class: 'btn', href: driveUrl, target: '_blank', rel: 'noopener' }, 'Open Drive folder ↗')] : []),
+    button(driveUrl ? 'Change' : 'Set folder link', () => openEditor({
+      title: 'Drive folder', fields: [{ key: 'driveUrl', label: 'Shared folder link', type: 'url', value: meta().driveUrl }],
+      onSave: v => save('meta', 'workspace', { ...meta(), ...v })
+    }), { class: 'edit' + (driveUrl ? ' quiet' : '') }));
+}
+
+function renderTeam(people, open) {
+  const chip = p => {
+    const n = open.filter(t => (t.who || []).includes(p.id)).length;
+    return h('span', { class: 'person' + (view.person === p.id ? ' on' : '') },
+      button(p.name, () => { view.person = view.person === p.id ? '' : p.id; render(); },
+        { class: 'text', title: 'Show only their tasks', 'aria-pressed': String(view.person === p.id) }),
+      n ? h('span', { class: 'count', title: n + ' open' }, String(n)) : null,
+      button('✎', () => editPerson(p), { class: 'quiet edit', 'aria-label': 'Edit ' + p.name }));
+  };
+  const block = (title, members, sector) => h('div', { class: 'sector' },
+    h('div', { class: 'sector-head' }, h('h3', {}, title),
+      sector ? button('✎', () => editSector(sector), { class: 'quiet edit', 'aria-label': 'Edit sector ' + title }) : null),
+    h('div', { class: 'chips' }, ...members.map(chip),
+      sector ? button('+ Add person', () => editPerson(null, sector.id), { class: 'add-new edit', 'aria-label': 'Add person to ' + title }) : null));
+  const lost = people.filter(p => !state.sectors[sectorOf(p)]);
+  $('sectors').replaceChildren(
+    ...list('sectors').map(s => block(s.name, people.filter(p => sectorOf(p) === s.id), s)),
+    ...(lost.length ? [block('No sector', lost)] : []));
+}
+
+const visibleTasks = tasks => tasks
+  .filter(t => (view.showDone || !isDone(t)) && (!view.type || t.type === view.type)
+    && (!view.person || (t.who || []).includes(view.person)))
+  .sort((a, b) => isDone(a) - isDone(b) || (a.due || '9').localeCompare(b.due || '9'));
+
+const extras = t => list('fields').map(f => (t.extra || {})[f.id] ? `${f.name}: ${t.extra[f.id]}` : '').filter(Boolean);
+
+function renderTasks(tasks) {
+  const toggle = (label, on, click) => button(label, () => { click(); render(); }, { 'aria-pressed': String(on) });
+  $('filters').replaceChildren(
+    toggle('All', !view.type && !view.person, () => { view.type = ''; view.person = ''; }),
+    ...list('types').map(type => toggle(type.name, view.type === type.id, () => { view.type = view.type === type.id ? '' : type.id; })),
+    ...(personName(view.person) ? [toggle(personName(view.person) + ' ✕', true, () => { view.person = ''; })] : []),
+    toggle('Show finished', view.showDone, () => { view.showDone = !view.showDone; }));
+
+  fill('tasks', visibleTasks(tasks).map(t => {
+    const left = timeLeft(t);
+    const select = h('select', { class: 'status' + (isDone(t) ? ' good' : ''), 'aria-label': 'Status of ' + t.title,
+      onchange: async e => {
+        const status = e.target.value;
+        e.target.blur();
+        if (await save('tasks', t.id, { ...t, status }) && (state.statuses[status] || {}).done && !view.showDone) {
+          toast('Marked finished. “Show finished” brings it back.');
         }
-        if (el.textContent.trim() !== val) {
-          el.textContent = val;
-        }
-      });
+      } }, ...list('statuses').map(s => h('option', { value: s.id }, s.name)));
+    select.value = statusId(t);
+    return h('li', { class: 'task' + (isDone(t) ? ' done' : '') },
+      h('div', { class: 'who' }, names(t.who) + ' → ' + typeName(t.type)),
+      t.title !== typeName(t.type) ? h('div', {}, t.title) : null,
+      h('div', { class: 'due' }, t.due ? 'Till ' + formatDue(t.due) : 'No deadline',
+        left ? h('span', { class: 'pill ' + left[1] }, left[0]) : null),
+      extras(t).length ? h('div', { class: 'extra' }, extras(t).join(' · ')) : null,
+      h('div', { class: 'chips' }, select,
+        safeUrl(t.workUrl) ? h('a', { class: 'btn', href: safeUrl(t.workUrl), target: '_blank', rel: 'noopener' }, 'Open work ↗')
+          : button('Add work link', () => addWorkLink(t), { class: 'edit' }),
+        button('.docx', () => exportDocx([t], t.title), { class: 'quiet' }),
+        button('Edit', () => editTask(t), { class: 'quiet edit' })));
+  }), 'No tasks here. Press “Assign a task” to add one.');
+}
 
-      // Teaching note (multiline)
-      const teachingNoteEl = document.getElementById('teaching-note');
-      if (teachingNoteEl.textContent.trim() !== state.teachingNote) {
-        teachingNoteEl.textContent = state.teachingNote;
-      }
+const CRC = Array.from({ length: 256 }, (_, n) => {
+  for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1;
+  return n >>> 0;
+});
+function zip(files) {
+  const enc = new TextEncoder(), body = [], dir = [];
+  let offset = 0;
+  const record = (size, pairs) => {
+    const v = new DataView(new ArrayBuffer(size));
+    pairs.forEach(([at, val, bytes]) => bytes === 4 ? v.setUint32(at, val, true) : v.setUint16(at, val, true));
+    return new Uint8Array(v.buffer);
+  };
+  for (const [path, text] of files) {
+    const name = enc.encode(path), data = enc.encode(text);
+    const crc = (data.reduce((c, b) => CRC[(c ^ b) & 255] ^ (c >>> 8), 0xFFFFFFFF) ^ 0xFFFFFFFF) >>> 0;
+    body.push(record(30, [[0, 0x04034b50, 4], [4, 20], [6, 0x0800], [12, 0x21], [14, crc, 4], [18, data.length, 4], [22, data.length, 4], [26, name.length]]), name, data);
+    dir.push(record(46, [[0, 0x02014b50, 4], [4, 20], [6, 20], [8, 0x0800], [14, 0x21], [16, crc, 4], [20, data.length, 4], [24, data.length, 4], [28, name.length], [42, offset, 4]]), name);
+    offset += 30 + name.length + data.length;
+  }
+  const dirSize = dir.reduce((s, part) => s + part.length, 0);
+  const end = record(22, [[0, 0x06054b50, 4], [8, files.length], [10, files.length], [12, dirSize, 4], [16, offset, 4]]);
+  return new Blob([...body, ...dir, end], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
 
-      // Read more toggle
-      const toggleBtn = document.getElementById('toggle-teaching');
-      const noteContainer = teachingNoteEl.parentElement;
-      if (state.teachingExpanded === true || state.teachingExpanded === 'true') {
-        noteContainer.style.maxHeight = 'none';
-        noteContainer.style.overflow = 'visible';
-        toggleBtn.textContent = 'Read less ▲';
-        toggleBtn.setAttribute('data-expanded', 'true');
-      } else {
-        noteContainer.style.maxHeight = '200px';
-        noteContainer.style.overflow = 'hidden';
-        toggleBtn.textContent = 'Read more ▾';
-        toggleBtn.setAttribute('data-expanded', 'false');
-      }
+const xml = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const para = (text, size = 22, bold = false) => String(text).split('\n').map(line =>
+  `<w:p><w:pPr><w:spacing w:after="120"/></w:pPr><w:r><w:rPr>${bold ? '<w:b/>' : ''}<w:sz w:val="${size}"/></w:rPr><w:t xml:space="preserve">${xml(line)}</w:t></w:r></w:p>`).join('');
 
-      // Ideas list
-      const ideasList = document.getElementById('ideas-list');
-      ideasList.innerHTML = state.ideas.map((idea, i) => `
-        <div class="flex items-start gap-3">
-          <div class="mt-1 w-5 h-5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold flex items-center justify-center shrink-0">${i + 1}</div>
-          <div class="flex-1">
-            <div contenteditable="true" data-field="idea" data-idx="${i}" class="editable-p text-slate-700">${escapeHtml(idea)}</div>
-          </div>
-          <button data-del-idea="${i}" class="text-slate-400 hover:text-rose-600 text-xs font-bold ml-2">✕</button>
-        </div>
-      `).join('');
+function exportDocx(tasks, heading) {
+  if (!tasks.length) { toast('There are no tasks to export.'); return; }
+  let doc = para(heading, 32, true) + para('Exported ' + formatDue(new Date().toISOString()), 18);
+  tasks.forEach((t, i) => {
+    doc += para(`${i + 1}. ${names(t.who)} → ${typeName(t.type)}: ${t.title}`, 26, true)
+      + para('Deadline: ' + (t.due ? formatDue(t.due) : 'none'))
+      + para('Status: ' + (nameIn('statuses', statusId(t)) || 'none'))
+      + extras(t).map(line => para(line)).join('')
+      + (t.brief ? para('Brief: ' + t.brief) : '')
+      + (t.workUrl ? para('Work: ' + t.workUrl) : '');
+  });
+  const blob = zip([
+    ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ['word/document.xml', `<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/2006/main"><w:body>${doc}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>`]
+  ]);
+  const filename = (heading.replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60) || 'Tasks') + '.docx';
+  downloadFile(filename, blob);
+}
 
-      // Execution list
-      const executionList = document.getElementById('execution-list');
-      executionList.innerHTML = state.execution.map((item, i) => `
-        <div class="flex items-center gap-3 border-b border-slate-100 pb-2">
-          <div contenteditable="true" data-field="execIdea" data-idx="${i}" class="editable-p text-slate-700 flex-1">${escapeHtml(item.idea)}</div>
-          <div contenteditable="true" data-field="execPerson" data-idx="${i}" class="tag bg-indigo-100 text-indigo-800 border border-indigo-200">${escapeHtml(item.person)}</div>
-          <button data-del-exec="${i}" class="text-slate-400 hover:text-rose-600 text-xs font-bold">✕</button>
-        </div>
-      `).join('');
+async function downloadFile(filename, blob) {
+  const a = h('a', { href: URL.createObjectURL(blob), download: filename });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
 
-      // Main people
-      const mainPeopleList = document.getElementById('main-people-list');
-      mainPeopleList.innerHTML = state.mainPeople.map((person, i) => {
-        const initials = person.charAt(0).toUpperCase();
-        const colors = ['bg-indigo-100 text-indigo-700', 'bg-rose-100 text-rose-700', 'bg-purple-100 text-purple-700'];
-        const color = colors[i % colors.length];
-        return `
-          <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100">
-            <div class="w-8 h-8 rounded-full ${color} text-xs font-bold flex items-center justify-center">${initials}</div>
-            <div contenteditable="true" data-field="mainPerson" data-idx="${i}" class="editable-p font-semibold text-slate-800">${escapeHtml(person)}</div>
-            <div class="text-xs text-slate-500 ml-auto">Member</div>
-          </div>
-        `;
-      }).join('');
+$('ideaForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const input = $('newIdea'), text = input.value.trim();
+  if (!text || !canWrite()) return;
+  input.value = '';
+  if (!await create('ideas', { text, stage: 'idea', people: [] })) input.value = text;
+});
+$('addLink').onclick = () => editLink(null);
+$('addSector').onclick = () => editSector(null);
+$('addType').onclick = () => editType(null);
+$('addTask').onclick = () => editTask(null);
+$('docxAll').onclick = () => exportDocx(visibleTasks(list('tasks')), 'Task assigned');
+$('customToggle').onclick = () => {
+  const panel = $('custom');
+  panel.hidden = !panel.hidden;
+  $('customToggle').setAttribute('aria-expanded', String(!panel.hidden));
+};
 
-      // Roles
-      const rolesList = document.getElementById('roles-list');
-      rolesList.innerHTML = state.roles.map((role, i) => `
-        <div class="flex items-center gap-3 border-b border-slate-100 pb-2">
-          <div contenteditable="true" data-field="roleName" data-idx="${i}" class="editable-p text-slate-700 w-1/3">${escapeHtml(role.name)}</div>
-          <div contenteditable="true" data-field="roleType" data-idx="${i}" class="tag bg-purple-100 text-purple-800 border border-purple-200 w-1/3">${escapeHtml(role.type)}</div>
-          <button data-del-role="${i}" class="text-slate-400 hover:text-rose-600 text-xs font-bold ml-auto">✕</button>
-        </div>
-      `).join('');
+document.body.classList.add('loading');
+(async () => {
+  store = localStore('Saved in this browser only');
+  render();
+  setInterval(() => { if (store && !$('dlg').open && document.activeElement.tagName !== 'SELECT') render(); }, 60000);
+})();
+})();
+</script>
 
-      // Tasks table
-      const tasksBody = document.getElementById('tasks-table-body');
-      tasksBody.innerHTML = state.tasks.map((task, i) => `
-        <tr>
-          <td class="py-3">
-            <div contenteditable="true" data-field="taskName" data-idx="${i}" class="editable-p text-slate-700 font-medium">${escapeHtml(task.name)}</div>
-          </td>
-          <td class="py-3">
-            <div contenteditable="true" data-field="taskText" data-idx="${i}" class="editable-p text-slate-700">${escapeHtml(task.text)}</div>
-          </td>
-          <td class="py-3">
-            <div contenteditable="true" data-field="taskDeadline" data-idx="${i}" class="editable-p text-slate-700">${escapeHtml(task.deadline)}</div>
-          </td>
-          <td class="py-3">
-            <button data-del-task="${i}" class="text-slate-400 hover:text-rose-600 text-xs font-bold">✕</button>
-          </td>
-        </tr>
-      `).join('');
-
-      // Drive link
-      const driveEl = document.querySelector('[data-field="driveLink"]');
-      if (driveEl.textContent.trim() !== state.driveLink) driveEl.textContent = state.driveLink;
-    }
-
-    // Inline editing: blur to save
-    document.addEventListener('blur', (e) => {
-      const el = e.target;
-      if (!el.matches('[contenteditable][data-field]')) return;
-      const field = el.getAttribute('data-field');
-      const idx = el.getAttribute('data-idx');
-      const val = el.textContent;
-      if (idx !== null) {
-        const arr = state[field];
-        if (Array.isArray(arr)) arr[idx] = val;
-      } else {
-        if (field === 'teachingNote') {
-          state.teachingNote = val;
-        } else {
-          state[field] = val;
-        }
-      }
-      saveState();
-    }, true);
-
-    // Enter key on single-line editable creates new line only in textarea-like; otherwise blur
-    document.addEventListener('keydown', (e) => {
-      const el = e.target;
-      if (!el.matches('[contenteditable][data-field]')) return;
-      const field = el.getAttribute('data-field');
-      if (field === 'teachingNote') return; // allow multiline in teaching note
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        el.blur();
-      }
-    });
-
-    // Add Idea
-    document.getElementById('add-idea').addEventListener('click', () => {
-      state.ideas.push('New idea');
-      saveState();
-      render();
-    });
-
-    // Delete Idea
-    document.addEventListener('click', (e) => {
-      const delIdea = e.target.closest('[data-del-idea]');
-      if (delIdea) {
-        const idx = Number(delIdea.getAttribute('data-del-idea'));
-        state.ideas.splice(idx, 1);
-        saveState();
-        render();
-        return;
-      }
-
-      const addExecution = e.target.closest('#add-execution');
-      if (addExecution) {
-        state.execution.push({ idea: 'New execution item', person: '' });
-        saveState();
-        render();
-        return;
-      }
-
-      const delExec = e.target.closest('[data-del-exec]');
-      if (delExec) {
-        const idx = Number(delExec.getAttribute('data-del-exec'));
-        state.execution.splice(idx, 1);
-        saveState();
-        render();
-        return;
-      }
-
-      const addMainPerson = e.target.closest('#add-main-person');
-      if (addMainPerson) {
-        state.mainPeople.push('New Person');
-        saveState();
-        render();
-        return;
-      }
-
-      const addRole = e.target.closest('#add-role');
-      if (addRole) {
-        state.roles.push({ name: 'New Name', type: 'Role' });
-        saveState();
-        render();
-        return;
-      }
-
-      const delRole = e.target.closest('[data-del-role]');
-      if (delRole) {
-        const idx = Number(delRole.getAttribute('data-del-role'));
-        state.roles.splice(idx, 1);
-        saveState();
-        render();
-        return;
-      }
-
-      const addTask = e.target.closest('#add-task');
-      if (addTask) {
-        state.tasks.push({ name: '', text: '', deadline: '' });
-        saveState();
-        render();
-        return;
-      }
-
-      const delTask = e.target.closest('[data-del-task]');
-      if (delTask) {
-        const idx = Number(delTask.getAttribute('data-del-task'));
-        state.tasks.splice(idx, 1);
-        saveState();
-        render();
-        return;
-      }
-
-      const openDrive = e.target.closest('#open-drive');
-      if (openDrive) {
-        const url = state.driveLink.trim();
-        if (url && /^https?:\/\//i.test(url)) {
-          window.open(url, '_blank', 'noopener,noreferrer');
-        }
-        return;
-      }
-
-      const toggleTeaching = e.target.closest('#toggle-teaching');
-      if (toggleTeaching) {
-        state.teachingExpanded = toggleTeaching.getAttribute('data-expanded') === 'true' ? false : true;
-        saveState();
-        render();
-        return;
-      }
-
-      const copyLink = e.target.closest('#copy-home-link-btn');
-      if (copyLink) {
-        const base = window.location.href.split('#')[0];
-        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))))
-          .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-        navigator.clipboard.writeText(`${base}#share=${encoded}`).then(() => {
-          const orig = copyLink.textContent;
-          copyLink.textContent = 'Copied!';
-          setTimeout(() => copyLink.textContent = orig, 1500);
-        });
-        return;
-      }
-
-      const exportBtn = e.target.closest('#export-data-btn');
-      if (exportBtn) {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'ahgh_workspace_backup.json';
-        a.click();
-        URL.revokeObjectURL(url);
-        return;
-      }
-
-      const importInput = e.target.closest('#import-data-input');
-      if (importInput && importInput.files && importInput.files[0]) {
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(reader.result);
-            state = { ...defaultState, ...parsed };
-            saveState();
-            render();
-          } catch (err) {
-            alert('Invalid JSON file');
-          }
-        };
-        reader.readAsText(importInput.files[0]);
-        importInput.value = '';
-        return;
-      }
-    });
-
-    // Load share link from URL hash
-    (function() {
-      const hash = window.location.hash || '';
-      if (hash.startsWith('#share=')) {
-        try {
-          const b64 = hash.slice(7).replace(/-/g, '+').replace(/_/g, '/');
-          const json = decodeURIComponent(escape(atob(b64)));
-          const parsed = JSON.parse(json);
-          state = { ...defaultState, ...parsed };
-          saveState();
-        } catch (e) {}
-      }
-    })();
-
-    render();
-  </script>
 </body>
 </html>
