@@ -8,44 +8,57 @@
 [hidden]{display:none!important}
 :root{
   --bg:#f4f5f9; --card:#ffffff; --line:#d7dbe5; --ink:#1c2133; --muted:#6b7280;
-  --accent:#2563eb; --accent-soft:#eef2ff; --ok:#16a34a; --ok-soft:#ecfdf5;
-  --warn:#ca8a04; --warn-soft:#fefce8; --bad:#dc2626; --bad-soft:#fef2f2;
+  --accent:#2563eb; --accent-soft:#eef2ff; --ok:#16a34a; --bad:#dc2626; --bad-soft:#fef2f2;
   --border:#cbd5e1;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px;-webkit-overflow-scrolling:touch}
 
 /* ---------- top bar ---------- */
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
-.topbar h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-0.5px}
-.topbar .sub{font-size:12px;color:var(--muted);margin-top:2px}
-.events{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--line);z-index:20;position:sticky;top:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-0.3px}
+.brand .sub{font-size:12px;color:var(--muted);margin:0}
+.event-name{flex:1 1 260px;min-width:0}
+.event-name .editable{font:600 16px inherit;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:6px 10px;width:100%;outline:none;min-width:0}
+.event-name .editable:focus{border-color:var(--accent);background:#fff}
+.event-date{flex:0 0 210px}
+.event-date input{font:inherit;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:6px 10px;width:100%;outline:none}
+.event-date input:focus{border-color:var(--accent);background:#fff}
+.links{display:flex;gap:8px;flex-wrap:wrap;min-width:0}
+.link-chip{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font-size:13px;cursor:pointer;white-space:nowrap}
+.link-chip:hover{border-color:var(--accent)}
+.link-chip input{font:inherit;font-size:13px;width:170px;border:1px solid var(--accent);border-radius:4px;padding:2px 6px;outline:none;background:#fff}
+.event-pills{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .event-pill{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13px;cursor:pointer;white-space:nowrap}
 .event-pill.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 .event-pill:hover{border-color:var(--accent)}
 .new-event{padding:6px 12px;border-radius:6px;border:1px dashed var(--line);background:#fff;color:var(--accent);font-size:13px;cursor:pointer}
 .new-event:hover{border-color:var(--accent);background:var(--accent-soft)}
-.sync{font-size:12px;color:var(--mixed, var(--muted))}
+.sync{font-size:12px;color:var(--muted);white-space:nowrap}
 
-/* ---------- layout ---------- */
-.wrap{padding:20px;max-width:1400px;margin:0 auto}
-.board{display:grid;grid-template-columns:56% 44%;gap:20px;min-height:70vh}
-.col{display:flex;flex-direction:column;gap:16px}
+/* ---------- main board ---------- */
+.wrap{display:flex;flex-direction:column;height:calc(100vh - 64px);overflow:hidden;padding:0}
+.board{display:grid;grid-template-columns:62% 38%;gap:16px;padding:16px;overflow-y:auto;min-height:0}
+.col{display:flex;flex-direction:column;gap:16px;min-height:0}
 
 /* ---------- cards ---------- */
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
 .card-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:#f8fafc}
-.card-head h2{font-size:15px;margin:0;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--mixed, var(--ink))}
-.card-body{padding:14px 16px;min-height:120px}
+.card-head h2{font-size:15px;margin:0;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--ink)}
+.card-head .small{font-size:12px;color:var(--mixed, var(--muted))}
+.card-body{padding:14px 16px;overflow:auto;min-height:140px;flex:1}
 
-/* big editable note */
-.note{width:100%;min-height:260px;max-height:70vh;font-family:inherit;font-size:15px;line-height:1.7;padding:12px;border:none;background:transparent;resize:vertical;outline:none;color:var(--ink)}
-.note:focus{outline:none}
+/* big notes area */
+.notes-wrap{position:relative}
+#notesText{width:100%;min-height:300px;max-height:70vh;font-family:inherit;font-size:15px;line-height:1.8;padding:14px;border:none;background:transparent;resize:vertical;outline:none;color:var(--ink);overflow:auto}
+#notesText:focus{outline:none}
+.readmore{color:var(--accent);cursor:pointer;font-weight:600;font-size:13px;margin-top:8px;display:inline-block}
+.readmore:hover{text-decoration:underline}
+.notes-actions{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
 
-/* actions row */
-.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-
-/* ---------- buttons ---------- */
+/* buttons */
 button,.btn{font:600 13px/1.2 inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;text-decoration:none}
 button:hover,.btn:hover{border-color:var(--accent);background:var(--accent-soft)}
 button.solid{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -56,12 +69,12 @@ button.del{color:var(--bad);border-color:transparent;background:none}
 button.del:hover{background:var(--bad-soft)}
 button.add{background:none;border:1px dashed var(--line);color:var(--accent)}
 button.add:hover{background:var(--accent-soft)}
-button.editable{background:none;border:0;text-align:left;padding:2px 4px;color:inherit;font-size:14px;cursor:text;min-width:0;overflow-wrap:anywhere}
-button.editable:focus{outline:2px solid var(--accent);outline-offset:1px}
+button.inline{background:none;border:1px solid transparent;color:inherit;font-size:inherit;padding:2px 4px;cursor:text;min-width:0;overflow-wrap:anywhere;text-align:left}
+button.inline:focus{outline:2px solid var(--accent);outline-offset:1px}
 
-/* ---------- lists ---------- */
+/* lists */
 ul{margin:0;padding:0;list-style:none}
-.item{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-bottom:1px solid var(--line);gap:8px}
+.item{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;border-bottom:1px solid var(--line);gap:8px;overflow-wrap:anywhere}
 .item:last-child{border-bottom:none}
 .item .text{min-width:0;overflow-wrap:anywhere}
 .item .meta{font-size:12px;color:var(--mixed, var(--muted));white-space:nowrap}
@@ -70,99 +83,120 @@ ul{margin:0;padding:0;list-style:none}
 /* people chips */
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:#fff;padding:2px 8px;font-size:13px;max-width:100%}
-.chip .name{padding:3px 6px;overflow-wrap:anywhere}
-.chip .del{font-size:16px;line-height:1;padding:0 4px;color:var(--mixed, var(--muted))}
+.chip .name{padding:3px 6px;overflow-wrap:anywhere;cursor:text}
+.chip .name:focus{outline:2px solid var(--accent);outline-offset:1px;background:#fff}
+.chip .del{font-size:16px;line-height:1;padding:0 4px;color:var(--mixed, var(--muted));cursor:pointer}
 .chip .del:hover{color:var(--bad)}
 
 /* table */
-table{width:100%;border-collapse:collapse;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
 th{text-align:left;padding:6px 8px;font-weight:700;color:var(--muted);border-bottom:2px solid var(--line)}
-td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-td .name{font-weight:600}
-td .time{font-size:12px;color:var(--mixed, var(--muted));white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+td .name{font-weight:600;cursor:text}
+td .time{font-size:12px;color:var(--mixed, var(--muted));white-space:nowrap;cursor:text}
 td input,td select{font:inherit;width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:#fff}
+td .chip{font-size:12px;padding:1px 6px}
 
 /* ---------- misc ---------- */
-.empty{color:var(--muted);font-size:13px;padding:12px 0}
+.empty{color:var(--muted);font-size:13px;padding:12px 0;text-align:center}
 .section-title{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 8px;text-transform:uppercase;letter-spacing:0.4px}
 .sep{height:1px;background:var(--line);margin:12px 0}
-.small{font-size:12px;color:var(--muted)}
-label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:8px 0 4px}
+.small{font-size:12px;color:var(--mixed, var(--muted))}
+label{display:block;font-size:12px;font-weight:600;color:var(--mixed, var(--muted));margin:8px 0 4px}
 input,select,textarea{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;width:100%}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:50}
 input[type=checkbox]{width:auto}
-.readmore{color:var(--accent);cursor:pointer;font-weight:600;font-size:13px;margin-top:6px;display:inline-block}
-.readmore:hover{text-decoration:underline}
+form.add-row{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;margin-top:10px}
+form.add-row input{flex:1 1 140px;min-width:0}
+form.add-row button{flex:none}
 
 /* dialog */
 dialog{border:1px solid var(--line);border-radius:10px;background:#fff;padding:18px;width:min(420px,90vw)}
 dialog::backdrop{background:rgba(0,0,0,0.4)}
 dialog h2{font-size:16px;margin:0 0 12px}
-dialog label{margin-top:10px}
 .dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
-@media (max-width:900px){.board{grid-template-columns:1fr}}
+
+@media (max-width:900px){
+  .board{grid-template-columns:1fr}
+  .topbar{flex-direction:column;align-items:stretch}
+  .event-date{flex:1 1 auto}
+}
 </style>
 </head>
 <body>
 
 <div class="topbar">
-  <div>
-    <h1 id="eventTitle">Workshop</h1>
-    <p class="sub" id="eventSub">Your event workspace</p>
+  <div class="brand">
+    <div>
+      <h1>Event Workspace</h1>
+      <p class="sub" id="eventSub">Switch between events — each opens in the same notebook format</p>
+    </div>
   </div>
-  <div class="events" id="eventList"></div>
+
+  <div class="event-name">
+    <span class="editable" id="eventName" contenteditable="true" placeholder="Event name">Workshop</span>
+  </div>
+
+  <div class="event-date">
+    <input type="text" id="eventDate" placeholder="Date &amp; time (e.g. 18 Dec, 5 pm)">
+  </div>
+
+  <div class="links">
+    <span class="link-chip"><strong>Forms:</strong> <input id="linkForms" type="text" placeholder="Google Forms link"></span>
+    <span class="link-chip"><strong>Sheets:</strong> <input id="linkSheets" type="text" placeholder="Google Sheets link"></span>
+  </div>
+
+  <div class="event-pills" id="eventPills"></div>
   <button class="new-event" id="btnNewEvent">+ New event</button>
   <div class="sync" id="sync">Auto-saving to browser</div>
 </div>
 
 <div class="wrap">
   <div class="board">
-    <!-- LEFT COLUMN -->
+    <!-- LEFT COLUMN: Notes + Ideas -->
     <div class="col">
-      <!-- Workshop notes / what we will teach -->
       <div class="card">
         <div class="card-head">
           <div>
             <h2>What we will teach</h2>
-            <p class="small" style="margin:2px 0 0">Big notes area — write long lines, anything</p>
+            <p class="small">Big note area — write long paragraphs, anything</p>
           </div>
-          <button class="ghost" id="btnToggleReadMore">Read more</button>
+          <span class="readmore" id="btnReadMore">Read more</span>
         </div>
-        <div class="card-body">
-          <textarea id="notesText" class="note" placeholder="Type everything here: what we will teach in this workshop, long paragraphs, big lines…"></textarea>
-          <div class="actions">
-            <button class="editable" id="btnEditNotes">✎ Edit notes</button>
+        <div class="card-body notes-wrap">
+          <div id="notesDisplay" class="note-display" contenteditable="true"></div>
+          <textarea id="notesText" hidden></textarea>
+          <div class="notes-actions">
+            <button class="inline" id="btnEditNotes">✎ Edit notes</button>
           </div>
         </div>
       </div>
 
-      <!-- Ideas -->
       <div class="card">
         <div class="card-head"><h2>Ideas</h2></div>
         <div class="card-body">
           <p class="small">Anyone can drop post, ad, or marketing ideas here</p>
           <ul id="ideasList"></ul>
-          <div class="actions">
+          <form class="add-row" id="ideaForm">
             <input id="ideaInput" type="text" placeholder="Add an idea…">
-            <button class="solid" id="btnAddIdea">Add</button>
-          </div>
+            <button class="solid" type="submit">Add</button>
+          </form>
         </div>
       </div>
     </div>
 
-    <!-- RIGHT COLUMN -->
+    <!-- RIGHT COLUMN: Execution, People, Roles, Tasks, Drive -->
     <div class="col">
-      <!-- Execution table -->
       <div class="card">
         <div class="card-head"><h2>Execution</h2></div>
         <div class="card-body">
           <p class="small">Ideas tagged with people involved</p>
           <table id="execTable">
-            <thead><tr><th>Idea</th><th>People involved</th><th>Tag</th></tr></thead>
+            <thead><tr><th style="width:48%">Idea</th><th style="width:34%">People involved</th><th style="width:18%">Tag</th></tr></thead>
             <tbody id="execBody"></tbody>
           </table>
-          <div class="actions">
+          <div class="actions" style="margin-top:10px">
             <button class="ghost" id="btnAddExec">+ Add row</button>
           </div>
         </div>
@@ -170,19 +204,17 @@ dialog label{margin-top:10px}
 
       <div class="sep"></div>
 
-      <!-- Main people -->
       <div class="card">
         <div class="card-head"><h2>Main people</h2></div>
         <div class="card-body">
           <div class="chips" id="mainPeople"></div>
           <div class="actions" style="margin-top:8px">
-            <input id="mainPersonInput" type="text" placeholder="Name">
+            <input id="mainPersonInput" type="text" placeholder="Name (e.g. Farhan)">
             <button class="add" id="btnAddMainPerson">Add</button>
           </div>
         </div>
       </div>
 
-      <!-- Roles / interns -->
       <div class="card">
         <div class="card-head"><h2>Team roles</h2></div>
         <div class="card-body">
@@ -199,33 +231,31 @@ dialog label{margin-top:10px}
 
       <div class="sep"></div>
 
-      <!-- Task assigned -->
       <div class="card">
         <div class="card-head"><h2>Task assigned</h2></div>
         <div class="card-body">
           <table id="taskTable">
-            <thead><tr><th>Name</th><th>Task</th><th>Deadline</th><th></th></tr></thead>
+            <thead><tr><th style="width:26%">Name</th><th style="width:44%">Task</th><th style="width:22%">Deadline</th><th style="width:8%"></th></tr></thead>
             <tbody id="taskBody"></tbody>
           </table>
-          <div class="actions" style="margin-top:10px">
+          <form class="add-row" id="taskForm">
             <input id="taskNameInput" type="text" placeholder="Name">
-            <input id="taskDescInput" type="text" placeholder="Task (e.g. post / ad / market)">
-            <input id="taskTimeInput" type="text" placeholder="Deadline (e.g. 5 pm, 12 pm)">
-            <button class="solid" id="btnAddTask">Assign</button>
-          </div>
+            <input id="taskDescInput" type="text" placeholder="Task (post / ad / market)">
+            <input id="taskTimeInput" type="text" placeholder="Deadline (5 pm, 12 pm)">
+            <button class="solid" type="submit">Assign</button>
+          </form>
         </div>
       </div>
 
-      <!-- Google Drive -->
       <div class="card">
         <div class="card-head"><h2>Google Drive</h2></div>
         <div class="card-body">
           <p class="small">Link where all published work goes</p>
-          <div class="actions">
+          <div class="actions" style="margin-bottom:8px">
             <input id="driveInput" type="text" placeholder="https://drive.google.com/…">
             <button class="solid" id="btnSetDrive">Set link</button>
           </div>
-          <p id="driveDisplay" class="small" style="margin-top:8px;word-break:break-all"></p>
+          <p id="driveDisplay" class="small" style="word-break:break-all"></p>
         </div>
       </div>
     </div>
@@ -246,10 +276,10 @@ dialog label{margin-top:10px}
 
 <script>
 /* ---------- state ---------- */
-const STORAGE_KEY = 'workspace-events-v1';
+const STORAGE_KEY = 'workspace-events-v2';
 const DEFAULT_EVENTS = {
-  workshop: { name: 'Workshop', notes: '', ideas: [], execution: [], mainPeople: [], roles: [], tasks: [], driveUrl: '', created: Date.now() },
-  openmic:  { name: 'Open Mic',  notes: '', ideas: [], execution: [], mainPeople: [], roles: [], tasks: [], driveUrl: '', created: Date.now() },
+  workshop: { name: 'Workshop', date: '', notes: '', ideas: [], execution: [], mainPeople: [], roles: [], tasks: [], driveUrl: '', linkForms: '', linkSheets: '', created: Date.now() },
+  openmic:  { name: 'Open Mic',  date: '', notes: '', ideas: [], execution: [], mainPeople: [], roles: [], tasks: [], driveUrl: '', linkForms: '', linkSheets: '', created: Date.now() },
 };
 let events = {};
 let currentId = 'workshop';
@@ -260,7 +290,6 @@ function load(){
     if(raw){ events = JSON.parse(raw); }
     else { events = { ...DEFAULT_EVENTS }; save(); }
   }catch(e){ events = { ...DEFAULT_EVENTS }; save(); }
-  // ensure defaults exist
   for(const [k,v] of Object.entries(DEFAULT_EVENTS)){
     if(!events[k]) events[k] = { ...v, created: Date.now() };
   }
@@ -280,42 +309,31 @@ function toast(msg){
 
 /* ---------- render event list ---------- */
 function renderEventList(){
-  const container = $('#eventList');
+  const container = $('#eventPills');
   container.innerHTML = '';
   for(const [id, ev] of Object.entries(events)){
     const pill = document.createElement('button');
     pill.className = 'event-pill' + (id === currentId ? ' active' : '');
-    pill.textContent = ev.name;
+    pill.textContent = esc(ev.name);
     pill.onclick = () => { currentId = id; renderAll(); };
     container.appendChild(pill);
   }
-  const addBtn = document.createElement('button');
-  addBtn.className = 'new-event';
-  addBtn.textContent = '+ New event';
-  addBtn.onclick = () => {
-    const name = prompt('Event name:');
-    if(!name) return;
-    const id = name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'') || 'event';
-    const finalId = events[id] ? id + '-' + Date.now() : id;
-    events[finalId] = { name, notes: '', ideas: [], execution: [], mainPeople: [], roles: [], tasks: [], driveUrl: '', created: Date.now() };
-    save();
-    currentId = finalId;
-    renderAll();
-  };
-  container.appendChild(addBtn);
 }
 
 /* ---------- render all ---------- */
 function renderAll(){
   const ev = cur();
-  $('#eventTitle').textContent = ev.name;
-  $('#eventSub').textContent = 'Workspace for ' + ev.name;
+  $('#eventName').textContent = ev.name;
+  $('#eventSub').textContent = 'Workspace for ' + esc(ev.name);
+  $('#eventDate').value = ev.date || '';
+  $('#linkForms').value = ev.linkForms || '';
+  $('#linkSheets').value = ev.linkSheets || '';
   renderEventList();
 
   // Notes
-  const notesEl = $('#notesText');
-  notesEl.value = ev.notes;
-  notesEl.disabled = true;
+  const notesDisplay = $('#notesDisplay');
+  notesDisplay.innerHTML = ev.notes ? esc(ev.notes).replace(/\n/g, '<br>') : '';
+  notesDisplay.contentEditable = false;
 
   // Ideas
   const ideasList = $('#ideasList');
@@ -324,9 +342,8 @@ function renderAll(){
     const li = document.createElement('li');
     li.className = 'item';
     li.innerHTML = `
-      <span class="text" onclick="editIdea(${i})">${esc(idea.text)}</span>
-      <button class="ghost" onclick="editIdea(${i})">✎</button>
-      <button class="del" onclick="removeIdea(${i})">×</button>
+      <span class="text inline" data-idx="${i}" data-kind="idea">${esc(idea.text)}</span>
+      <button class="del" data-idx="${i}" data-kind="removeIdea">×</button>
     `;
     ideasList.appendChild(li);
   });
@@ -337,9 +354,9 @@ function renderAll(){
   ev.execution.forEach((row, i) => {
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td><span class="text" onclick="editExecIdea(${i})">${esc(row.idea)}</span> <button class="ghost" onclick="editExecIdea(${i})">✎</button></td>
-      <td><div class="chips">${(row.people||[]).map(p=>`<span class="chip"><span class="name">${esc(p)}</span> <span class="del" onclick="removeExecPerson(${i}, '${esc(p).replace(/'/g,"\\'")}')">×</span></span>`).join('')}</div> <button class="ghost" onclick="editExecPeople(${i})">+ person</button></td>
-      <td><span class="text" onclick="editExecTag(${i})">${esc(row.tag||'')}</span> <button class="ghost" onclick="editExecTag(${i})">✎</button></td>
+      <td><span class="text inline" data-idx="${i}" data-kind="execIdea">${esc(row.idea)}</span></td>
+      <td><div class="chips">${(row.people||[]).map((p, pi)=>`<span class="chip"><span class="name inline" data-idx="${i}" data-pi="${pi}" data-kind="execPerson">${esc(p)}</span> <span class="del" data-idx="${i}" data-pi="${pi}" data-kind="removeExecPerson">×</span></span>`).join('')}</div> <button class="ghost inline" data-idx="${i}" data-kind="addExecPerson">+ person</button></td>
+      <td><span class="text inline" data-idx="${i}" data-kind="execTag">${esc(row.tag||'')}</span></td>
     `;
     tbody.appendChild(tr);
   });
@@ -350,7 +367,7 @@ function renderAll(){
   ev.mainPeople.forEach((p, i) => {
     const chip = document.createElement('span');
     chip.className = 'chip';
-    chip.innerHTML = `<span class="name" onclick="editMainPerson(${i})">${esc(p)}</span> <span class="del" onclick="removeMainPerson(${i})">×</span>`;
+    chip.innerHTML = `<span class="name inline" data-idx="${i}" data-kind="mainPerson">${esc(p)}</span> <span class="del" data-idx="${i}" data-kind="removeMainPerson">×</span>`;
     mp.appendChild(chip);
   });
 
@@ -360,7 +377,7 @@ function renderAll(){
   ev.roles.forEach((r, i) => {
     const chip = document.createElement('span');
     chip.className = 'chip';
-    chip.innerHTML = `<span class="name" onclick="editRole(${i})">${esc(r)}</span> <span class="del" onclick="removeRole(${i})">×</span>`;
+    chip.innerHTML = `<span class="name inline" data-idx="${i}" data-kind="role">${esc(r)}</span> <span class="del" data-idx="${i}" data-kind="removeRole">×</span>`;
     roles.appendChild(chip);
   });
 
@@ -370,10 +387,10 @@ function renderAll(){
   ev.tasks.forEach((t, i) => {
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td><span class="name text" onclick="editTaskName(${i})">${esc(t.name)}</span></td>
-      <td><span class="text" onclick="editTaskDesc(${i})">${esc(t.task)}</span></td>
-      <td><span class="time text" onclick="editTaskTime(${i})">${esc(t.time)}</span></td>
-      <td><button class="del" onclick="removeTask(${i})">×</button></td>
+      <td><span class="name inline" data-idx="${i}" data-kind="taskName">${esc(t.name)}</span></td>
+      <td><span class="text inline" data-idx="${i}" data-kind="taskDesc">${esc(t.task)}</span></td>
+      <td><span class="time inline" data-idx="${i}" data-kind="taskTime">${esc(t.time)}</span></td>
+      <td><button class="del" data-idx="${i}" data-kind="removeTask">×</button></td>
     `;
     tb.appendChild(tr);
   });
@@ -390,107 +407,202 @@ function renderAll(){
   $('#sync').textContent = 'Auto-saving to browser';
 }
 
-/* ---------- notes edit ---------- */
+/* ---------- inline editing ---------- */
+// Generic: click an element with data-kind to edit inline
+document.body.addEventListener('click', e => {
+  const target = e.target;
+  const kind = target.dataset.kind;
+  if(!kind) return;
+
+  const idx = Number(target.dataset.idx);
+  const ev = cur();
+
+  if(kind === 'editNotes'){
+    const el = $('#notesText');
+    const disp = $('#notesDisplay');
+    el.value = ev.notes;
+    el.hidden = false; disp.hidden = true;
+    el.focus();
+    $('#btnEditNotes').textContent = '✔ Done';
+    $('#btnEditNotes').dataset.state = 'editing';
+    return;
+  }
+  if(kind === 'doneNotes'){
+    const el = $('#notesText');
+    const disp = $('#notesDisplay');
+    ev.notes = el.value;
+    save();
+    disp.innerHTML = ev.notes ? esc(ev.notes).replace(/\n/g, '<br>') : '';
+    el.hidden = true; disp.hidden = false;
+    $('#btnEditNotes').textContent = '✎ Edit notes';
+    delete $('#btnEditNotes').dataset.state;
+    renderAll();
+    return;
+  }
+
+  // Text field inline edit -> replace with input
+  const inputEdit = (el, field, saveCb) => {
+    const input = document.createElement('input');
+    input.className = 'inline-input';
+    input.value = el.textContent;
+    input.style.cssText = 'font:inherit;border:1px solid var(--accent);border-radius:4px;padding:2px 6px;outline:none;width:100%;min-width:0';
+    el.replaceWith(input);
+    input.focus();
+    const finish = () => {
+      const val = input.value.trim();
+      if(field) ev[field] = val;
+      if(saveCb) saveCb(val);
+      save();
+      renderAll();
+    };
+    input.addEventListener('blur', finish);
+    input.addEventListener('keydown', e2 => { if(e2.key === 'Enter'){ e2.preventDefault(); finish(); } });
+  };
+
+  if(kind === 'idea'){
+    inputEdit(target, null, val => { ev.ideas[idx].text = val; });
+    return;
+  }
+  if(kind === 'execIdea'){
+    inputEdit(target, null, val => { ev.execution[idx].idea = val; });
+    return;
+  }
+  if(kind === 'execTag'){
+    inputEdit(target, null, val => { ev.execution[idx].tag = val; });
+    return;
+  }
+  if(kind === 'execPerson'){
+    inputEdit(target, null, val => { ev.execution[idx].people = ev.execution[idx].people || []; ev.execution[idx].people[idx === undefined ? 0 : Number(target.dataset.pi)] = val; });
+    return;
+  }
+  if(kind === 'addExecPerson'){
+    ev.execution[idx].people = ev.execution[idx].people || [];
+    ev.execution[idx].people.push('');
+    save();
+    renderAll();
+    setTimeout(()=>{
+      const chips = tbody.rows[idx].querySelector('.chips');
+      const last = chips.lastElementChild;
+      if(last) last.querySelector('.name').click();
+    }, 50);
+    return;
+  }
+  if(kind === 'removeExecPerson'){
+    ev.execution[idx].people = (ev.execution[idx].people||[]).filter((_,pi)=>pi !== Number(target.dataset.pi));
+    save(); renderAll();
+    return;
+  }
+  if(kind === 'mainPerson'){
+    inputEdit(target, null, val => { ev.mainPeople[idx] = val; });
+    return;
+  }
+  if(kind === 'role'){
+    inputEdit(target, null, val => { ev.roles[idx] = val; });
+    return;
+  }
+  if(kind === 'taskName'){
+    inputEdit(target, null, val => { ev.tasks[idx].name = val; });
+    return;
+  }
+  if(kind === 'taskDesc'){
+    inputEdit(target, null, val => { ev.tasks[idx].task = val; });
+    return;
+  }
+  if(kind === 'taskTime'){
+    inputEdit(target, null, val => { ev.tasks[idx].time = val; });
+    return;
+  }
+
+  // Remove actions
+  if(kind === 'removeIdea'){ ev.ideas.splice(idx,1); save(); renderAll(); return; }
+  if(kind === 'removeMainPerson'){ ev.mainPeople.splice(idx,1); save(); renderAll(); return; }
+  if(kind === 'removeRole'){ ev.roles.splice(idx,1); save(); renderAll(); return; }
+  if(kind === 'removeTask'){ ev.tasks.splice(idx,1); save(); renderAll(); return; }
+});
+
+// Notes edit toggle
 let notesEditing = false;
 $('#btnEditNotes').onclick = () => {
   const el = $('#notesText');
+  const disp = $('#notesDisplay');
   if(!notesEditing){
-    el.disabled = false; el.focus();
+    el.value = cur().notes;
+    el.hidden = false; disp.hidden = true;
+    el.focus();
     $('#btnEditNotes').textContent = '✔ Done';
     notesEditing = true;
   } else {
-    el.disabled = true;
-    cur().notes = el.value; save(); renderAll();
+    cur().notes = el.value;
+    save();
+    disp.innerHTML = cur().notes ? esc(cur().notes).replace(/\n/g, '<br>') : '';
+    el.hidden = true; disp.hidden = false;
     $('#btnEditNotes').textContent = '✎ Edit notes';
     notesEditing = false;
+    renderAll();
   }
 };
 $('#notesText').addEventListener('blur', () => {
-  if(notesEditing){ $('#notesText').disabled = true; cur().notes = $('#notesText').value; save(); renderAll(); $('#btnEditNotes').textContent = '✎ Edit notes'; notesEditing = false; }
+  if(notesEditing){
+    cur().notes = $('#notesText').value;
+    save();
+    $('#notesDisplay').innerHTML = cur().notes ? esc(cur().notes).replace(/\n/g, '<br>') : '';
+    $('#notesText').hidden = true; $('#notesDisplay').hidden = false;
+    $('#btnEditNotes').textContent = '✎ Edit notes';
+    notesEditing = false;
+    renderAll();
+  }
 });
 
-/* ---------- ideas ---------- */
-window.editIdea = i => {
-  const idea = cur().ideas[i];
-  const val = prompt('Edit idea:', idea.text);
-  if(val !== null){ cur().ideas[i].text = val.trim() || idea.text; save(); renderAll(); }
+// Read more toggle
+let notesExpanded = false;
+$('#btnReadMore').onclick = () => {
+  const disp = $('#notesDisplay');
+  const ev = cur();
+  notesExpanded = !notesExpanded;
+  if(notesExpanded){
+    disp.style.maxHeight = 'none';
+    $('#btnReadMore').textContent = 'Read less';
+  } else {
+    disp.style.maxHeight = '220px';
+    disp.style.overflow = 'auto';
+    $('#btnReadMore').textContent = 'Read more';
+  }
 };
-window.removeIdea = i => {
-  if(!confirm('Delete this idea?')) return;
-  cur().ideas.splice(i,1); save(); renderAll();
-};
-$('#btnAddIdea').onclick = () => {
+// initial read more state
+$('#notesDisplay').style.maxHeight = '220px';
+$('#notesDisplay').style.overflow = 'auto';
+
+// Ideas form
+$('#ideaForm').onsubmit = e => {
+  e.preventDefault();
   const input = $('#ideaInput'); const text = input.value.trim();
   if(!text) return;
   cur().ideas.push({ text }); input.value = ''; save(); renderAll();
 };
 
-/* ---------- execution ---------- */
-window.editExecIdea = i => {
-  const row = cur().execution[i];
-  const val = prompt('Edit idea:', row.idea);
-  if(val !== null){ row.idea = val.trim() || row.idea; save(); renderAll(); }
-};
-window.editExecTag = i => {
-  const row = cur().execution[i];
-  const val = prompt('Edit tag:', row.tag || '');
-  if(val !== null){ row.tag = val.trim(); save(); renderAll(); }
-};
-window.editExecPeople = i => {
-  const row = cur().execution[i];
-  const name = prompt('Person name:');
-  if(!name) return;
-  row.people = row.people || []; row.people.push(name.trim()); save(); renderAll();
-};
-window.removeExecPerson = (i, name) => {
-  const row = cur().execution[i];
-  row.people = (row.people||[]).filter(p => p !== name);
-  save(); renderAll();
-};
+// Execution add row
 $('#btnAddExec').onclick = () => {
   const idea = prompt('Idea:');
-  if(!idea) return;
+  if(idea === null) return;
   const tag = prompt('Tag (optional):');
-  cur().execution.push({ idea: idea.trim(), tag: tag ? tag.trim() : '', people: [] }); save(); renderAll();
+  cur().execution.push({ idea: idea.trim(), tag: (tag||'').trim(), people: [] }); save(); renderAll();
 };
 
-/* ---------- main people ---------- */
-window.editMainPerson = i => {
-  const val = prompt('Edit name:', cur().mainPeople[i]);
-  if(val !== null){ cur().mainPeople[i] = val.trim() || cur().mainPeople[i]; save(); renderAll(); }
-};
-window.removeMainPerson = i => { cur().mainPeople.splice(i,1); save(); renderAll(); };
+// Main people add
 $('#btnAddMainPerson').onclick = () => {
   const input = $('#mainPersonInput'); const v = input.value.trim();
   if(!v) return; cur().mainPeople.push(v); input.value = ''; save(); renderAll();
 };
 
-/* ---------- roles ---------- */
-window.editRole = i => {
-  const val = prompt('Edit role:', cur().roles[i]);
-  if(val !== null){ cur().roles[i] = val.trim() || cur().roles[i]; save(); renderAll(); }
-};
-window.removeRole = i => { cur().roles.splice(i,1); save(); renderAll(); };
+// Roles add
 $('#btnAddRole').onclick = () => {
   const input = $('#roleInput'); const v = input.value.trim();
   if(!v) return; cur().roles.push(v); input.value = ''; save(); renderAll();
 };
 
-/* ---------- tasks ---------- */
-window.editTaskName = i => {
-  const val = prompt('Edit name:', cur().tasks[i].name);
-  if(val !== null){ cur().tasks[i].name = val.trim() || cur().tasks[i].name; save(); renderAll(); }
-};
-window.editTaskDesc = i => {
-  const val = prompt('Edit task:', cur().tasks[i].task);
-  if(val !== null){ cur().tasks[i].task = val.trim() || cur().tasks[i].task; save(); renderAll(); }
-};
-window.editTaskTime = i => {
-  const val = prompt('Edit deadline:', cur().tasks[i].time);
-  if(val !== null){ cur().tasks[i].time = val.trim() || cur().tasks[i].time; save(); renderAll(); }
-};
-window.removeTask = i => { cur().tasks.splice(i,1); save(); renderAll(); };
-$('#btnAddTask').onclick = () => {
+// Task form
+$('#taskForm').onsubmit = e => {
+  e.preventDefault();
   const name = $('#taskNameInput').value.trim();
   const task = $('#taskDescInput').value.trim();
   const time = $('#taskTimeInput').value.trim();
@@ -500,10 +612,31 @@ $('#btnAddTask').onclick = () => {
   save(); renderAll();
 };
 
-/* ---------- drive ---------- */
+// Top bar inline edits
+$('#eventName').addEventListener('blur', () => { cur().name = $('#eventName').textContent.trim() || 'Event'; save(); renderEventList(); });
+$('#eventDate').addEventListener('change', () => { cur().date = $('#eventDate').value; save(); });
+$('#eventDate').addEventListener('blur', () => { cur().date = $('#eventDate').value; save(); });
+$('#linkForms').addEventListener('change', () => { cur().linkForms = $('#linkForms').value; save(); });
+$('#linkForms').addEventListener('blur', () => { cur().linkForms = $('#linkForms').value; save(); });
+$('#linkSheets').addEventListener('change', () => { cur().linkSheets = $('#linkSheets').value; save(); });
+$('#linkSheets').addEventListener('blur', () => { cur().linkSheets = $('#linkSheets').value; save(); });
+
+// Drive
 $('#btnSetDrive').onclick = () => {
   const v = $('#driveInput').value.trim();
   cur().driveUrl = v; save(); renderAll();
+};
+
+// New event
+$('#btnNewEvent').onclick = () => {
+  const name = prompt('Event name:');
+  if(!name) return;
+  const id = name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'') || 'event';
+  const finalId = events[id] ? id + '-' + Date.now() : id;
+  events[finalId] = { name, date: '', notes: '', ideas: [], execution: [], mainPeople: [], roles: [], tasks: [], driveUrl: '', linkForms: '', linkSheets: '', created: Date.now() };
+  save();
+  currentId = finalId;
+  renderAll();
 };
 
 /* ---------- init ---------- */
