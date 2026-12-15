@@ -25,13 +25,20 @@
           </div>
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Event Calendar &amp; Team Workspace</h1>
         </div>
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
           <button id="open-new-event-btn" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 shadow-sm">
             + New Event
           </button>
           <button id="copy-home-link-btn" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 border border-slate-200">
             Copy Home Link
           </button>
+          <button id="export-data-btn" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 border border-slate-200">
+            Export Data
+          </button>
+          <label class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 border border-slate-200 cursor-pointer">
+            Upload Data
+            <input id="import-data-input" type="file" accept=".json" class="hidden" />
+          </label>
           <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-1.5">
             <div>
               <div class="text-[11px] text-slate-500 font-medium">Overall Progress</div>
@@ -101,7 +108,7 @@
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
 
   <script>
-    const STORAGE_KEY = 'ahgh_workspace_v2';
+    const STORAGE_KEY = 'ahgh_workspace_v3';
 
     const THEMES = {
       amber: { badgeBg: 'bg-amber-100 text-amber-800 border-amber-200', bannerBg: 'from-amber-500 to-orange-500', dotColor: 'bg-amber-500' },
@@ -122,14 +129,21 @@
         badgeBg: THEMES.amber.badgeBg,
         bannerBg: THEMES.amber.bannerBg,
         dotColor: THEMES.amber.dotColor,
-        summary: 'Saturday skill/topic workshop — curriculum points from WhatsApp, Google Form + Sheet registration, WhatsApp group onboarding, and pre-event ads.',
-        fields: [
-          { key: 'timing', label: 'Saturday Timing', placeholder: 'e.g., 4:00 PM – 6:00 PM', value: '' },
-          { key: 'curriculum', label: 'What We Will Teach (Paste from WhatsApp)', placeholder: 'Paste the workshop points/topics from your WhatsApp note here...', value: '', multiline: true },
-          { key: 'formLink', label: 'Google Form / Sheet Link', placeholder: 'Paste Google Form or Sheet URL once Drive space is freed...', value: '' }
+        summary: 'Saturday skill/topic workshop — curriculum points, Google Form + Sheet registration, WhatsApp group onboarding, and pre-event ads.',
+        pointsTitle: 'What We Will Teach (Curriculum & Key Points)',
+        points: [
+          'Personal branding: how to build a personal brand so people remember your name when they see your face.'
+        ],
+        timing: '',
+        formLink: '',
+        sheetLink: '',
+        teamMembers: [
+          { id: 'wm1', name: 'Farhan', role: 'Lead & Speaker' },
+          { id: 'wm2', name: 'Designers & Editors', role: 'Posts & Ads' },
+          { id: 'wm3', name: 'Interns', role: 'WhatsApp Group & Registrations' }
         ],
         tasks: [
-          { id: 'w1', stage: 'Before Saturday', text: 'Add workshop curriculum / teaching points from WhatsApp', owner: 'Farhan', done: false },
+          { id: 'w1', stage: 'Before Saturday', text: 'Add all workshop curriculum points on the left', owner: 'Farhan', done: false },
           { id: 'w2', stage: 'Before Saturday', text: 'Confirm & write exact Saturday timing', owner: 'Farhan', done: false },
           { id: 'w3', stage: 'Marketing', text: 'Create & publish pre-event post + advertisement before Saturday', owner: 'Designers & Content', done: false },
           { id: 'w4', stage: 'Registration', text: 'Set up Google Form for audience registration & connect to Google Sheets', owner: 'Management', done: false },
@@ -148,10 +162,19 @@
         bannerBg: THEMES.rose.bannerBg,
         dotColor: THEMES.rose.dotColor,
         summary: 'Sunday Open Mic featuring Anisha, Partha (creator), and additional panel guests — Insta panel announcement, Google Form, and WhatsApp group.',
-        fields: [
-          { key: 'panel', label: 'Panel & Creators Attending', placeholder: 'e.g., Anisha, Partha (creator), ...', value: 'Anisha, Partha (Creator), [Add other panel guests]' },
-          { key: 'timing', label: 'Sunday Timing & Venue', placeholder: 'e.g., 5:00 PM – 7:30 PM', value: '' },
-          { key: 'formLink', label: 'Google Form Link', placeholder: 'Paste Open Mic Google Form URL...', value: '' }
+        pointsTitle: 'Panel Guests & Program Highlights',
+        points: [
+          'Anisha (Panel Guest)',
+          'Partha — Creator (Panel Guest)',
+          'Add remaining panel creators & performer slot plan here'
+        ],
+        timing: '',
+        formLink: '',
+        sheetLink: '',
+        teamMembers: [
+          { id: 'om1', name: 'Farhan', role: 'Host & Coordination' },
+          { id: 'om2', name: 'Anisha', role: 'Panel Guest' },
+          { id: 'om3', name: 'Partha', role: 'Creator / Panel Guest' }
         ],
         tasks: [
           { id: 'o1', stage: 'Panel', text: 'Finalize full list of panel guests (Anisha, Partha + other creators)', owner: 'Farhan & Anisha', done: false },
@@ -172,13 +195,22 @@
         bannerBg: THEMES.purple.bannerBg,
         dotColor: THEMES.purple.dotColor,
         summary: 'Currently active competition — collect participant names from Google Form, send letters to Anisha ji for judging, and announce the winner.',
-        fields: [
-          { key: 'participants', label: 'Participants List / Count', placeholder: 'Add names or paste count from Google Form...', value: '', multiline: true },
-          { key: 'winner', label: 'Selected Winner', placeholder: 'To be filled after Anisha ji reviews entries...', value: '' }
+        pointsTitle: 'Participants & Judging Notes',
+        points: [
+          'Collect participant names from Google Form entries',
+          'Send all letters to Anisha ji for evaluation ("kaisa kiska letter hai")',
+          'Winner: [To be announced]'
+        ],
+        timing: 'Ongoing',
+        formLink: '',
+        sheetLink: '',
+        teamMembers: [
+          { id: 'lm1', name: 'Anisha ji', role: 'Judge / Reviewer' },
+          { id: 'lm2', name: 'Farhan', role: 'Coordination' }
         ],
         tasks: [
           { id: 'l1', stage: 'Entries', text: 'Collect & list all participant names from the Google Form', owner: 'Content / Interns', done: false },
-          { id: 'l2', stage: 'Judging', text: 'Send all submitted letters to Anisha ji for evaluation ("kaisa kiska letter hai")', owner: 'Farhan', done: false },
+          { id: 'l2', stage: 'Judging', text: 'Send all submitted letters to Anisha ji for evaluation', owner: 'Farhan', done: false },
           { id: 'l3', stage: 'Results', text: 'Finalize winner with Anisha ji & publish winner announcement', owner: 'Anisha ji & Design', done: false }
         ]
       },
@@ -193,9 +225,17 @@
         bannerBg: THEMES.emerald.bannerBg,
         dotColor: THEMES.emerald.dotColor,
         summary: 'Initiating on 25 December — launch post, creative marketing ideas, and execution team headcount & roles.',
-        fields: [
-          { key: 'marketingIdeas', label: 'Marketing Ideas', placeholder: 'Write campaign & reel ideas to market Secret Santa...', value: '', multiline: true },
-          { key: 'execCount', label: 'Execution Team (How many people & who)', placeholder: 'e.g., 5 people — list names & roles...', value: '' }
+        pointsTitle: 'Marketing Ideas & Execution Plan',
+        points: [
+          '25 Dec launch post & announcement reel',
+          'Add creative marketing & engagement ideas here'
+        ],
+        timing: 'Starts 25 Dec 2026',
+        formLink: '',
+        sheetLink: '',
+        teamMembers: [
+          { id: 'sm1', name: 'Anisha ji', role: 'Lead' },
+          { id: 'sm2', name: 'Content & Design', role: 'Launch Post & Marketing' }
         ],
         tasks: [
           { id: 's1', stage: 'Marketing', text: 'Brainstorm & lock Secret Santa marketing ideas', owner: 'Content Planning', done: false },
@@ -214,10 +254,20 @@
         bannerBg: THEMES.indigo.bannerBg,
         dotColor: THEMES.indigo.dotColor,
         summary: 'Large-scale MUN with a twist (roleplaying as poets & writers) — committees, chairs, creators, portfolios, study guides, fees, ads, and logistics.',
-        fields: [
-          { key: 'committees', label: 'Committees & Portfolios', placeholder: 'List committees and poet/writer portfolios...', value: '', multiline: true },
-          { key: 'chairs', label: 'Chairs & Creators Joining', placeholder: 'List Executive Board chairs & creators...', value: '' },
-          { key: 'fees', label: 'Delegate Fees', placeholder: 'e.g., ₹299 / ₹499', value: '' }
+        pointsTitle: 'Committees, Portfolios, Fees & Creators',
+        points: [
+          'Committees: [List committees here]',
+          'Portfolios: [Poet & writer personas]',
+          'Chairs & Creators: [List EB chairs & creators joining]',
+          'Delegate Fee: [Set fee amount]'
+        ],
+        timing: '',
+        formLink: '',
+        sheetLink: '',
+        teamMembers: [
+          { id: 'pm1', name: 'Farhan', role: 'Lead' },
+          { id: 'pm2', name: 'Chairs / EB', role: 'Committee Moderation' },
+          { id: 'pm3', name: 'Management & Interns', role: 'Logistics & Delegates' }
         ],
         tasks: [
           { id: 'p1', stage: 'Structure', text: 'Finalize committees & poet/writer portfolios', owner: 'Farhan & Content', done: false },
@@ -230,17 +280,48 @@
       }
     ];
 
+    function encodeSharePayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeSharePayload(str) {
+      const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
     function loadState() {
       let base = { activeTab: 'calendar', events: JSON.parse(JSON.stringify(DEFAULT_EVENTS)) };
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ahgh_workspace_v1');
+        const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.events)) base = parsed;
         }
       } catch (e) {}
+
       const hash = window.location.hash || '';
-      if (hash.startsWith('#event=')) {
+      if (hash.startsWith('#share=')) {
+        try {
+          const payload = decodeSharePayload(hash.slice(7));
+          if (payload.type === 'full' && Array.isArray(payload.events)) {
+            base = { activeTab: 'calendar', events: payload.events };
+            saveStateDirect(base);
+          } else if (payload.type === 'event' && payload.event) {
+            const idx = base.events.findIndex(e => e.id === payload.event.id);
+            if (idx >= 0) base.events[idx] = payload.event;
+            else base.events.push(payload.event);
+            base.activeTab = payload.event.id;
+            saveStateDirect(base);
+          }
+        } catch (e) {}
+      } else if (hash.startsWith('#event=')) {
         const targetId = hash.slice(7);
         if (base.events.some(ev => ev.id === targetId)) base.activeTab = targetId;
       } else if (hash === '#calendar') {
@@ -249,15 +330,18 @@
       return base;
     }
 
+    function saveStateDirect(obj) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)); } catch (e) {}
+    }
+
     let state = loadState();
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      saveStateDirect(state);
     }
 
     function syncHash() {
+      if ((window.location.hash || '').startsWith('#share=')) return;
       const nextHash = state.activeTab === 'calendar' ? '#calendar' : `#event=${state.activeTab}`;
       if (window.location.hash !== nextHash) {
         try { history.replaceState(null, '', nextHash); } catch (e) { window.location.hash = nextHash; }
@@ -411,9 +495,9 @@
 
       return `
         <div class="space-y-6">
-          <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4">
             <div class="text-sm text-blue-900">
-              <span class="font-bold">How to use:</span> Click any event to open its workspace, tap <strong>+ New Event</strong> to add future events, or host this HTML file (e.g., Netlify Drop / GitHub Pages) to share direct <code>#event=...</code> links with your team.
+              <span class="font-bold">How sharing works:</span> Edit any event's points, timing, links, team, or tasks, then click <strong>Copy Event Link</strong> (or <strong>Copy Home Link</strong>) — your exact saved data is packed right into the link so teammates see everything you wrote!
             </div>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -435,38 +519,49 @@
       const total = ev.tasks.length;
       const pct = total ? Math.round((done / total) * 100) : 0;
 
-      const fieldsHtml = ev.fields.map(f => `
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(f.label)}</label>
-          ${f.multiline ? `
-            <textarea data-field-ev="${ev.id}" data-field-key="${f.key}" rows="3" placeholder="${escapeAttr(f.placeholder)}"
-              class="w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900">${escapeHtml(f.value)}</textarea>
-          ` : `
-            <input type="text" data-field-ev="${ev.id}" data-field-key="${f.key}" value="${escapeAttr(f.value)}" placeholder="${escapeAttr(f.placeholder)}"
-              class="w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900" />
-          `}
+      const pointsHtml = (ev.points || []).map((pt, idx) => `
+        <div class="flex items-start gap-2.5 bg-white border border-amber-200/80 rounded-xl p-2.5">
+          <span class="mt-1.5 w-5 h-5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+          <textarea data-point-ev="${ev.id}" data-point-idx="${idx}" rows="2"
+            class="flex-1 text-sm text-slate-800 bg-transparent focus:outline-none resize-y leading-relaxed">${escapeHtml(pt)}</textarea>
+          <button type="button" data-del-point-ev="${ev.id}" data-del-point-idx="${idx}" title="Remove point"
+            class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5 py-1">✕</button>
+        </div>
+      `).join('');
+
+      const membersHtml = (ev.teamMembers || []).map(m => `
+        <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
+          <input type="text" data-member-ev="${ev.id}" data-member-id="${m.id}" data-member-field="name" value="${escapeAttr(m.name)}" placeholder="Name"
+            class="w-1/2 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900" />
+          <input type="text" data-member-ev="${ev.id}" data-member-id="${m.id}" data-member-field="role" value="${escapeAttr(m.role)}" placeholder="Role"
+            class="w-1/2 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-600 focus:outline-none focus:ring-1 focus:ring-slate-900" />
+          <button type="button" data-del-member-ev="${ev.id}" data-del-member-id="${m.id}" title="Remove person"
+            class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1">✕</button>
         </div>
       `).join('');
 
       const tasksHtml = ev.tasks.map(t => `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border ${t.done ? 'bg-emerald-50/50 border-emerald-200' : 'bg-white border-slate-200'}">
-          <label class="flex items-start gap-3 cursor-pointer flex-1">
+        <div class="p-3 rounded-xl border ${t.done ? 'bg-emerald-50/50 border-emerald-200' : 'bg-white border-slate-200'} space-y-2">
+          <div class="flex items-start gap-3">
             <input type="checkbox" data-toggle-ev="${ev.id}" data-toggle-task="${t.id}" ${t.done ? 'checked' : ''}
-              class="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
-            <div>
-              <span class="inline-block text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-slate-100 text-slate-600 mr-1.5">${escapeHtml(t.stage)}</span>
-              <span class="text-sm font-medium ${t.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(t.text)}</span>
+              class="mt-1.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0" />
+            <div class="flex-1 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+              <input type="text" data-task-ev="${ev.id}" data-task-id="${t.id}" data-task-field="stage" value="${escapeAttr(t.stage)}" placeholder="Stage"
+                class="sm:col-span-3 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-900" />
+              <input type="text" data-task-ev="${ev.id}" data-task-id="${t.id}" data-task-field="text" value="${escapeAttr(t.text)}" placeholder="Task description..."
+                class="sm:col-span-6 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-medium ${t.done ? 'line-through text-slate-400' : 'text-slate-800'} focus:outline-none focus:ring-1 focus:ring-slate-900" />
+              <input type="text" data-task-ev="${ev.id}" data-task-id="${t.id}" data-task-field="owner" value="${escapeAttr(t.owner)}" placeholder="Owner"
+                class="sm:col-span-3 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-900" />
             </div>
-          </label>
-          <div class="flex items-center gap-2 pl-7 sm:pl-0">
-            <input type="text" data-owner-ev="${ev.id}" data-owner-task="${t.id}" value="${escapeAttr(t.owner)}" placeholder="Assign person..."
-              class="w-36 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-900" />
+            <button type="button" data-del-task-ev="${ev.id}" data-del-task-id="${t.id}" title="Delete task"
+              class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5 py-1.5 shrink-0">✕</button>
           </div>
         </div>
       `).join('');
 
       return `
         <div class="space-y-5">
+          <!-- Event Banner -->
           <div class="bg-gradient-to-r ${ev.bannerBg} rounded-2xl p-5 sm:p-6 text-white shadow-sm">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
@@ -488,28 +583,79 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <!-- Left: Key Details to Fill -->
-            <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 sm:p-5 space-y-3.5 h-fit">
-              <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-amber-900">Key Details &amp; Notes</h3>
-                <span class="text-[11px] font-semibold text-amber-700">Auto-saved</span>
+          <!-- Two-Column Workspace -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- LEFT COLUMN: 1. What We Will Teach / Key Points, 2. Timing & Links, 3. People Working -->
+            <div class="lg:col-span-5 space-y-5">
+              <!-- Top Left: Key Points / Curriculum -->
+              <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-bold text-amber-950">${escapeHtml(ev.pointsTitle || 'Key Points & Content')}</h3>
+                  <span class="text-[11px] font-semibold text-amber-700">${(ev.points || []).length} points</span>
+                </div>
+                <div class="space-y-2">${pointsHtml}</div>
+                <form data-add-point-form="${ev.id}" class="flex gap-2 pt-1">
+                  <input type="text" name="point" required placeholder="Add a new point..." class="flex-1 rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                  <button type="submit" class="px-3 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700">+ Point</button>
+                </form>
               </div>
-              ${fieldsHtml}
+
+              <!-- Middle Left: Timing & Google Form / Sheet Links -->
+              <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                <h3 class="text-sm font-bold text-slate-900">Timing &amp; Google Forms / Sheets</h3>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Event Timing</label>
+                  <input type="text" data-ev-meta="${ev.id}" data-meta-key="timing" value="${escapeAttr(ev.timing)}" placeholder="e.g., Saturday 4:00 PM – 6:00 PM"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Google Form Link</label>
+                  <div class="flex gap-2">
+                    <input type="url" data-ev-meta="${ev.id}" data-meta-key="formLink" value="${escapeAttr(ev.formLink)}" placeholder="https://docs.google.com/forms/..."
+                      class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                    <button type="button" data-open-url-ev="${ev.id}" data-open-url-key="formLink" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200">Open</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Connected Google Sheet Link</label>
+                  <div class="flex gap-2">
+                    <input type="url" data-ev-meta="${ev.id}" data-meta-key="sheetLink" value="${escapeAttr(ev.sheetLink)}" placeholder="https://docs.google.com/spreadsheets/..."
+                      class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                    <button type="button" data-open-url-ev="${ev.id}" data-open-url-key="sheetLink" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200">Open</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Left: People Working on This Event -->
+              <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-bold text-slate-900">Team Working on ${escapeHtml(ev.name)}</h3>
+                  <span class="text-xs font-semibold text-slate-500">${(ev.teamMembers || []).length} people</span>
+                </div>
+                <div class="space-y-2">${membersHtml}</div>
+                <form data-add-member-form="${ev.id}" class="flex gap-2 pt-1">
+                  <input type="text" name="name" required placeholder="Name" class="w-1/2 rounded-xl border border-slate-200 px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                  <input type="text" name="role" placeholder="Role / Task" class="w-1/2 rounded-xl border border-slate-200 px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                  <button type="submit" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">+ Add</button>
+                </form>
+              </div>
             </div>
 
-            <!-- Right: Actionable Checklist -->
-            <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+            <!-- RIGHT COLUMN: Editable Step-by-Step Tasks -->
+            <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
               <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold text-slate-900">Step-by-Step Tasks &amp; Owners</h3>
-                <span class="text-xs text-slate-500">Edit owner names directly</span>
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">Step-by-Step Tasks (Editable)</h3>
+                  <p class="text-xs text-slate-500">Edit any stage, task description, or owner directly</p>
+                </div>
+                <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">${done}/${total} done</span>
               </div>
               <div class="space-y-2.5">${tasksHtml}</div>
 
               <!-- Add Task -->
               <form data-add-form="${ev.id}" class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
                 <input type="text" name="stage" placeholder="Stage (e.g. Logistics)" class="sm:w-32 rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900" />
-                <input type="text" name="text" required placeholder="Add a new task for ${escapeAttr(ev.name)}..." class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                <input type="text" name="text" required placeholder="Add a new step or task..." class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900" />
                 <input type="text" name="owner" placeholder="Person" class="sm:w-32 rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900" />
                 <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">+ Add Task</button>
               </form>
@@ -529,13 +675,17 @@
     function copyEventSummary(evId) {
       const ev = state.events.find(e => e.id === evId);
       if (!ev) return;
-      const lines = [
-        `*${ev.name}* (${ev.dateLabel}) — Lead: ${ev.lead}`,
-        ''
-      ];
-      ev.fields.forEach(f => {
-        if (f.value && f.value.trim()) lines.push(`• ${f.label}: ${f.value.trim()}`);
-      });
+      const lines = [`*${ev.name}* (${ev.dateLabel}) — Lead: ${ev.lead}`];
+      if (ev.timing) lines.push(`🕒 Timing: ${ev.timing}`);
+      if (ev.formLink) lines.push(`📝 Form: ${ev.formLink}`);
+      if (ev.sheetLink) lines.push(`📊 Sheet: ${ev.sheetLink}`);
+      if (ev.points && ev.points.length) {
+        lines.push('', `*${ev.pointsTitle || 'Key Points'}:*`);
+        ev.points.forEach((p, i) => lines.push(`${i + 1}. ${p}`));
+      }
+      if (ev.teamMembers && ev.teamMembers.length) {
+        lines.push('', `*Team (${ev.teamMembers.length}):* ${ev.teamMembers.map(m => `${m.name} (${m.role})`).join(', ')}`);
+      }
       lines.push('', '*Tasks:*');
       ev.tasks.forEach(t => {
         lines.push(`${t.done ? '✅' : '⬜'} [${t.stage}] ${t.text} (${t.owner || 'Unassigned'})`);
@@ -545,8 +695,15 @@
 
     function copyShareLink(evId) {
       const base = window.location.href.split('#')[0];
-      const url = evId === 'calendar' ? `${base}#calendar` : `${base}#event=${evId}`;
-      copyText(url, evId === 'calendar' ? 'Copied Home link!' : 'Copied Event link!');
+      if (evId === 'calendar') {
+        const encoded = encodeSharePayload({ type: 'full', events: state.events });
+        copyText(`${base}#share=${encoded}`, 'Copied Home link with all your data!');
+      } else {
+        const ev = state.events.find(e => e.id === evId);
+        if (!ev) return;
+        const encoded = encodeSharePayload({ type: 'event', event: ev });
+        copyText(`${base}#share=${encoded}`, `Copied ${ev.name} link with your edits!`);
+      }
     }
 
     function openNewEventModal() {
@@ -579,6 +736,40 @@
     document.getElementById('cancel-new-event-btn').addEventListener('click', closeNewEventModal);
     document.getElementById('copy-home-link-btn').addEventListener('click', () => copyShareLink('calendar'));
 
+    document.getElementById('export-data-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ahgh_workspace_backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported workspace backup!');
+    });
+
+    document.getElementById('import-data-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          if (parsed && Array.isArray(parsed.events)) {
+            state = parsed;
+            saveState();
+            render();
+            showToast('Workspace data uploaded!');
+          } else {
+            showToast('Invalid JSON workspace file');
+          }
+        } catch (err) {
+          showToast('Could not read JSON file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
     document.getElementById('new-event-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const form = e.target;
@@ -586,7 +777,7 @@
       const isoDate = form.querySelector('[name="isoDate"]').value;
       const lead = form.querySelector('[name="lead"]').value.trim();
       const themeKey = form.querySelector('[name="theme"]').value || 'indigo';
-      const summary = form.querySelector('[name="summary"]').value.trim() || 'New event workspace — add details, Google Form, marketing, and execution tasks.';
+      const summary = form.querySelector('[name="summary"]').value.trim() || 'New event workspace — add points, timing, Google Form, team, and tasks.';
       if (!name || !isoDate || !lead) return;
 
       const theme = THEMES[themeKey] || THEMES.indigo;
@@ -606,11 +797,12 @@
         bannerBg: theme.bannerBg,
         dotColor: theme.dotColor,
         summary,
-        fields: [
-          { key: 'timing', label: 'Timing & Venue', placeholder: 'Add timing and venue...', value: '' },
-          { key: 'notes', label: 'Key Notes / Points', placeholder: 'Paste details or plan here...', value: '', multiline: true },
-          { key: 'formLink', label: 'Google Form / Sheet Link', placeholder: 'Paste Google Form or Sheet URL...', value: '' }
-        ],
+        pointsTitle: 'Key Points & Content',
+        points: ['Add main topic or agenda point here'],
+        timing: '',
+        formLink: '',
+        sheetLink: '',
+        teamMembers: [{ id: id + '_m1', name: lead, role: 'Event Lead' }],
         tasks: [
           { id: id + '_1', stage: 'Planning', text: 'Finalize event plan & team roles', owner: lead, done: false },
           { id: id + '_2', stage: 'Marketing', text: 'Create & publish promo post / ads', owner: 'Designers & Content', done: false },
@@ -628,22 +820,16 @@
     });
 
     window.addEventListener('hashchange', () => {
-      const hash = window.location.hash || '';
-      if (hash.startsWith('#event=')) {
-        const targetId = hash.slice(7);
-        if (state.events.some(ev => ev.id === targetId)) {
-          state.activeTab = targetId;
-          render();
-        }
-      } else if (hash === '#calendar') {
-        state.activeTab = 'calendar';
-        render();
-      }
+      state = loadState();
+      render();
     });
 
     document.addEventListener('click', (e) => {
       const tabBtn = e.target.closest('[data-tab]');
       if (tabBtn) {
+        if ((window.location.hash || '').startsWith('#share=')) {
+          try { history.replaceState(null, '', '#calendar'); } catch (err) {}
+        }
         state.activeTab = tabBtn.getAttribute('data-tab');
         saveState();
         render();
@@ -651,6 +837,9 @@
       }
       const gotoBtn = e.target.closest('[data-goto]');
       if (gotoBtn) {
+        if ((window.location.hash || '').startsWith('#share=')) {
+          try { history.replaceState(null, '', '#calendar'); } catch (err) {}
+        }
         state.activeTab = gotoBtn.getAttribute('data-goto');
         saveState();
         render();
@@ -665,6 +854,51 @@
       const shareBtn = e.target.closest('[data-share-link]');
       if (shareBtn) {
         copyShareLink(shareBtn.getAttribute('data-share-link'));
+        return;
+      }
+      const delPtBtn = e.target.closest('[data-del-point-idx]');
+      if (delPtBtn) {
+        const ev = state.events.find(x => x.id === delPtBtn.getAttribute('data-del-point-ev'));
+        const idx = Number(delPtBtn.getAttribute('data-del-point-idx'));
+        if (ev && Array.isArray(ev.points)) {
+          ev.points.splice(idx, 1);
+          saveState();
+          render();
+        }
+        return;
+      }
+      const delMemBtn = e.target.closest('[data-del-member-id]');
+      if (delMemBtn) {
+        const ev = state.events.find(x => x.id === delMemBtn.getAttribute('data-del-member-ev'));
+        const mid = delMemBtn.getAttribute('data-del-member-id');
+        if (ev && Array.isArray(ev.teamMembers)) {
+          ev.teamMembers = ev.teamMembers.filter(m => m.id !== mid);
+          saveState();
+          render();
+        }
+        return;
+      }
+      const delTaskBtn = e.target.closest('[data-del-task-id]');
+      if (delTaskBtn) {
+        const ev = state.events.find(x => x.id === delTaskBtn.getAttribute('data-del-task-ev'));
+        const tid = delTaskBtn.getAttribute('data-del-task-id');
+        if (ev) {
+          ev.tasks = ev.tasks.filter(t => t.id !== tid);
+          saveState();
+          render();
+        }
+        return;
+      }
+      const openUrlBtn = e.target.closest('[data-open-url-key]');
+      if (openUrlBtn) {
+        const ev = state.events.find(x => x.id === openUrlBtn.getAttribute('data-open-url-ev'));
+        const key = openUrlBtn.getAttribute('data-open-url-key');
+        const url = ev && ev[key] ? ev[key].trim() : '';
+        if (url && /^https?:\/\//i.test(url)) {
+          window.open(url, '_blank', 'noopener,noreferrer');
+        } else {
+          showToast('Paste a valid https:// link first');
+        }
       }
     });
 
@@ -682,28 +916,77 @@
     });
 
     document.addEventListener('input', (e) => {
-      const fieldEl = e.target.closest('[data-field-key]');
-      if (fieldEl) {
-        const ev = state.events.find(x => x.id === fieldEl.getAttribute('data-field-ev'));
-        const field = ev && ev.fields.find(f => f.key === fieldEl.getAttribute('data-field-key'));
-        if (field) {
-          field.value = fieldEl.value;
+      const ptEl = e.target.closest('[data-point-idx]');
+      if (ptEl) {
+        const ev = state.events.find(x => x.id === ptEl.getAttribute('data-point-ev'));
+        const idx = Number(ptEl.getAttribute('data-point-idx'));
+        if (ev && ev.points && ev.points[idx] !== undefined) {
+          ev.points[idx] = ptEl.value;
           saveState();
         }
         return;
       }
-      const ownerEl = e.target.closest('[data-owner-task]');
-      if (ownerEl) {
-        const ev = state.events.find(x => x.id === ownerEl.getAttribute('data-owner-ev'));
-        const task = ev && ev.tasks.find(t => t.id === ownerEl.getAttribute('data-owner-task'));
+      const metaEl = e.target.closest('[data-meta-key]');
+      if (metaEl) {
+        const ev = state.events.find(x => x.id === metaEl.getAttribute('data-ev-meta'));
+        const key = metaEl.getAttribute('data-meta-key');
+        if (ev) {
+          ev[key] = metaEl.value;
+          saveState();
+        }
+        return;
+      }
+      const memEl = e.target.closest('[data-member-id]');
+      if (memEl) {
+        const ev = state.events.find(x => x.id === memEl.getAttribute('data-member-ev'));
+        const m = ev && ev.teamMembers && ev.teamMembers.find(x => x.id === memEl.getAttribute('data-member-id'));
+        if (m) {
+          m[memEl.getAttribute('data-member-field')] = memEl.value;
+          saveState();
+        }
+        return;
+      }
+      const taskEl = e.target.closest('[data-task-id]');
+      if (taskEl) {
+        const ev = state.events.find(x => x.id === taskEl.getAttribute('data-task-ev'));
+        const task = ev && ev.tasks.find(t => t.id === taskEl.getAttribute('data-task-id'));
         if (task) {
-          task.owner = ownerEl.value;
+          task[taskEl.getAttribute('data-task-field')] = taskEl.value;
           saveState();
         }
       }
     });
 
     document.addEventListener('submit', (e) => {
+      const ptForm = e.target.closest('[data-add-point-form]');
+      if (ptForm) {
+        e.preventDefault();
+        const ev = state.events.find(x => x.id === ptForm.getAttribute('data-add-point-form'));
+        const val = ptForm.querySelector('[name="point"]').value.trim();
+        if (ev && val) {
+          ev.points = ev.points || [];
+          ev.points.push(val);
+          saveState();
+          render();
+          showToast('Point added!');
+        }
+        return;
+      }
+      const memForm = e.target.closest('[data-add-member-form]');
+      if (memForm) {
+        e.preventDefault();
+        const ev = state.events.find(x => x.id === memForm.getAttribute('data-add-member-form'));
+        const name = memForm.querySelector('[name="name"]').value.trim();
+        const role = memForm.querySelector('[name="role"]').value.trim() || 'Team Member';
+        if (ev && name) {
+          ev.teamMembers = ev.teamMembers || [];
+          ev.teamMembers.push({ id: 'm_' + Date.now(), name, role });
+          saveState();
+          render();
+          showToast('Team member added!');
+        }
+        return;
+      }
       const form = e.target.closest('[data-add-form]');
       if (form) {
         e.preventDefault();
