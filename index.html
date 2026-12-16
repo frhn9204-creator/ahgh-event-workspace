@@ -2,755 +2,646 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>[hidden]{display:none!important}</style>
-<title>AHGH Workshop Workspace</title>
-<meta name="claude:search" content="A workspace tab for running a workshop. Write notes and plans, move ideas to execution, assign tasks with deadlines, and manage people by sector.">
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop Workspace</title>
 <style>
+[hidden]{display:none!important}
 :root{
-  --bg:#eef0f6; --surface:#fff; --sunk:#f4f5fa; --ink:#1c2140; --muted:#575d7a; --line:#d7dbea;
-  --accent:#2f43b0; --on-accent:#fff; --accent-soft:#e6e9fa; --margin:#d9577a;
-  --crit:#a81d43; --crit-soft:#fde4ea; --warn:#855000; --warn-soft:#ffefcc; --good:#17683f; --good-soft:#daf2e5;
-  --display:"Bricolage Grotesque","Trebuchet MS",sans-serif; --body:"Figtree",system-ui,sans-serif;
+  --bg:#f4f5f9; --card:#ffffff; --line:#d7dbe5; --ink:#1c2133; --muted:#6b7280;
+  --accent:#2563eb; --accent-soft:#eef2ff; --ok:#16a34a; --bad:#dc2626; --bad-soft:#fef2f2;
+  --border:#cbd5e1;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#111327; --surface:#1a1d37; --sunk:#14172e; --ink:#e9ebf8; --muted:#a4aacb; --line:#30355b;
-  --accent:#97a6ff; --on-accent:#11142b; --accent-soft:#282e5e; --margin:#f28ba6;
-  --crit:#ff9db4; --crit-soft:#4a1b2b; --warn:#ffcd6b; --warn-soft:#42300c; --good:#83dcae; --good-soft:#143a29; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#111327; --surface:#1a1d37; --sunk:#14172e; --ink:#e9ebf8; --muted:#a4aacb; --line:#30355b;
-  --accent:#97a6ff; --on-accent:#11142b; --accent-soft:#282e5e; --margin:#f28ba6;
-  --crit:#ff9db4; --crit-soft:#4a1b2b; --warn:#ffcd6b; --warn-soft:#42300c; --good:#83dcae; --good-soft:#143a29; color-scheme:dark}
-
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
-.wrap{max-width:1240px;margin:0 auto;padding-block:24px 40px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-h1,h2,h3{font-family:var(--display);margin:0;line-height:1.2;text-wrap:balance}
-h1{font-size:30px}
-h2{font-size:20px}
-h3{font-size:15px;overflow-wrap:anywhere}
-.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between;
-  border-left:3px solid var(--margin);padding-left:14px;margin-bottom:20px}
-.top p{margin:4px 0 0;color:var(--muted)}
-#sync{font-size:13px}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px;-webkit-overflow-scrolling:touch}
 
-.board{display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);
-  grid-template-areas:"notes people" "flow assigned"}
-#notesCard{grid-area:notes;align-self:stretch;display:flex;flex-direction:column}
-#peopleCol{grid-area:people}#flowCard{grid-area:flow}#assignedCard{grid-area:assigned}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
-#peopleCol{display:grid;gap:16px;min-width:0}
-.head{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
-.head .chips{margin-left:auto}
-.sub{color:var(--muted);font-size:13px;margin:2px 0 8px;overflow-wrap:anywhere}
+/* ---------- top bar ---------- */
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--line);z-index:20;position:sticky;top:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-0.3px}
+.brand .sub{font-size:12px;color:var(--muted);margin:0}
+.event-name{flex:1 1 260px;min-width:0}
+.event-name .editable{font:600 16px inherit;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:6px 10px;width:100%;outline:none;min-width:0}
+.event-name .editable:focus{border-color:var(--accent);background:#fff}
+.event-date{flex:0 0 210px}
+.event-date input{font:inherit;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:6px 10px;width:100%;outline:none}
+.event-date input:focus{border-color:var(--accent);background:#fff}
+.links{display:flex;gap:8px;flex-wrap:wrap;min-width:0}
+.link-chip{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font-size:13px;cursor:pointer;white-space:nowrap}
+.link-chip:hover{border-color:var(--accent)}
+.link-chip input{font:inherit;font-size:13px;width:170px;border:1px solid var(--accent);border-radius:4px;padding:2px 6px;outline:none;background:#fff}
+.event-pills{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.event-pill{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13px;cursor:pointer;white-space:nowrap}
+.event-pill.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.event-pill:hover{border-color:var(--accent)}
+.new-event{padding:6px 12px;border-radius:6px;border:1px dashed var(--line);background:#fff;color:var(--accent);font-size:13px;cursor:pointer}
+.new-event:hover{border-color:var(--accent);background:var(--accent-soft)}
+.sync{font-size:12px;color:var(--muted);white-space:nowrap}
 
-button,.btn{font:600 13px/1.2 var(--body);color:var(--accent);background:var(--accent-soft);border:1px solid transparent;
-  border-radius:6px;padding:7px 10px;cursor:pointer;text-decoration:none;display:inline-block;max-width:100%;overflow-wrap:anywhere}
-button:hover,.btn:hover{border-color:var(--accent)}
-button.solid{background:var(--accent);color:var(--on-accent)}
-button.quiet{background:none;color:var(--muted);padding:5px 6px}
-button.quiet:hover{color:var(--accent)}
-button.add-new{background:none;border:1px dashed var(--line);color:var(--accent)}
-button.danger{background:var(--crit-soft);color:var(--crit)}
-button.text{background:none;border:0;padding:0;color:var(--ink);font:500 15px/1.45 var(--body);text-align:left;min-width:0}
-button.text:hover{color:var(--accent);text-decoration:underline}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-input,select,textarea{font:15px var(--body);color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
-input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none;margin:0;padding:0}
-.add{display:flex;gap:6px;margin-top:10px}
-.add button{flex:none}
+/* ---------- main board ---------- */
+.wrap{display:flex;flex-direction:column;height:calc(100vh - 64px);overflow:hidden;padding:0}
+.board{display:grid;grid-template-columns:62% 38%;gap:16px;padding:16px;overflow-y:auto;min-height:0}
+.col{display:flex;flex-direction:column;gap:16px;min-height:0}
 
-#notes{flex:1;min-height:320px;max-height:80vh;field-sizing:content;resize:vertical;line-height:1.7;padding:14px}
+/* ---------- cards ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:#f8fafc}
+.card-head h2{font-size:15px;margin:0;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--ink)}
+.card-head .small{font-size:12px;color:var(--mixed, var(--muted))}
+.card-body{padding:14px 16px;overflow:auto;min-height:140px;flex:1}
 
-ul{list-style:none;margin:0;padding:0}
-.row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0;min-width:0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
-.person{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:0 3px 0 4px;background:var(--sunk);max-width:100%}
-.person.on{border-color:var(--accent);background:var(--accent-soft)}
-.person .text{padding:4px 6px;font-size:14px}
-.count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.sector{padding:10px 0;border-top:1px solid var(--line)}
-.sector-head{display:flex;align-items:center;gap:4px;margin-bottom:6px}
+/* big notes area */
+.notes-wrap{position:relative}
+#notesText{width:100%;min-height:300px;max-height:70vh;font-family:inherit;font-size:15px;line-height:1.8;padding:14px;border:none;background:transparent;resize:vertical;outline:none;color:var(--ink);overflow:auto}
+#notesText:focus{outline:none}
+.readmore{color:var(--accent);cursor:pointer;font-weight:600;font-size:13px;margin-top:8px;display:inline-block}
+.readmore:hover{text-decoration:underline}
+.notes-actions{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
 
-.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.lane{background:var(--sunk);border-radius:8px;padding:12px;min-width:0;display:flex;flex-direction:column}
-.item{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;overflow-wrap:anywhere}
-.item .acts{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
-.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;background:var(--accent-soft);color:var(--accent);margin:4px 4px 0 0}
-.bucket.on{border-color:var(--accent)}
-.bucket-top{display:flex;align-items:center;gap:4px}
-.bucket-top .text{font-family:var(--display);font-weight:700}
-.bucket-top .add-new{margin-left:auto;flex:none}
-.bucket .sub{margin:4px 0 0}
-.empty{color:var(--muted);font-size:13px;margin:4px 0}
+/* buttons */
+button,.btn{font:600 13px/1.2 inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--accent);background:var(--accent-soft)}
+button.solid{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.solid:hover{background:#1d4ed8}
+button.ghost{background:none;color:var(--muted);padding:4px 8px}
+button.ghost:hover{color:var(--accent)}
+button.del{color:var(--bad);border-color:transparent;background:none}
+button.del:hover{background:var(--bad-soft)}
+button.add{background:none;border:1px dashed var(--line);color:var(--accent)}
+button.add:hover{background:var(--accent-soft)}
+button.inline{background:none;border:1px solid transparent;color:inherit;font-size:inherit;padding:2px 4px;cursor:text;min-width:0;overflow-wrap:anywhere;text-align:left}
+button.inline:focus{outline:2px solid var(--accent);outline-offset:1px}
 
-.custom{background:var(--sunk);border-radius:8px;padding:12px;margin-bottom:12px}
-.custom h3{margin:10px 0 6px}
-.custom h3:first-child{margin-top:0}
-.filters{margin-bottom:8px}
-.filters button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
-.task{padding:12px 0;border-top:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
-.task .who{font-weight:600}
-.task .due,.task .extra{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.task.done .who{color:var(--muted)}
-.task .chips{margin-top:8px}
-select.status{width:auto;max-width:100%;padding:5px 8px;font-size:13px;font-weight:600;background:var(--accent-soft);color:var(--accent);border-color:transparent}
-select.status.good{background:var(--good-soft);color:var(--good)}
-select.status option{background:var(--surface);color:var(--ink)}
-.pill{font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap;background:var(--accent-soft);color:var(--accent)}
-.pill.crit{background:var(--crit-soft);color:var(--crit)}
-.pill.warn{background:var(--warn-soft);color:var(--warn)}
-.drive{margin-top:12px;border-top:2px solid var(--margin);padding-top:12px}
+/* lists */
+ul{margin:0;padding:0;list-style:none}
+.item{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;border-bottom:1px solid var(--line);gap:8px;overflow-wrap:anywhere}
+.item:last-child{border-bottom:none}
+.item .text{min-width:0;overflow-wrap:anywhere}
+.item .meta{font-size:12px;color:var(--mixed, var(--muted));white-space:nowrap}
+.item .tag{font-size:11px;padding:1px 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
 
-dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);width:min(460px,calc(100vw - 32px));padding:18px}
-dialog::backdrop{background:rgba(10,12,30,.55)}
-dialog label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
-dialog fieldset{border:0;padding:0;margin:12px 0 0}
-dialog legend{font-size:13px;font-weight:600;margin-bottom:6px;padding:0}
-.pick{display:inline-flex!important;gap:6px;align-items:center;font-weight:400!important;margin:0 12px 6px 0!important}
-.dfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
-.dfoot .danger{margin-right:auto}
-#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);
-  padding:9px 14px;border-radius:8px;font-size:14px;width:max-content;max-width:calc(100vw - 32px);z-index:5}
-body.ro .edit,body.loading .edit{display:none!important}
-body.ro select.status,body.loading select.status{pointer-events:none}
+/* people chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:#fff;padding:2px 8px;font-size:13px;max-width:100%}
+.chip .name{padding:3px 6px;overflow-wrap:anywhere;cursor:text}
+.chip .name:focus{outline:2px solid var(--accent);outline-offset:1px;background:#fff}
+.chip .del{font-size:16px;line-height:1;padding:0 4px;color:var(--mixed, var(--muted));cursor:pointer}
+.chip .del:hover{color:var(--bad)}
 
-@media (max-width:960px){
-  .board{grid-template-columns:minmax(0,1fr);grid-template-areas:"notes" "assigned" "flow" "people"}
-}
-@media (max-width:640px){
-  .flow{grid-template-columns:minmax(0,1fr)}
-  h1{font-size:25px}
+/* table */
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+th{text-align:left;padding:6px 8px;font-weight:700;color:var(--muted);border-bottom:2px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+td .name{font-weight:600;cursor:text}
+td .time{font-size:12px;color:var(--mixed, var(--muted));white-space:nowrap;cursor:text}
+td input,td select{font:inherit;width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:#fff}
+td .chip{font-size:12px;padding:1px 6px}
+
+/* ---------- misc ---------- */
+.empty{color:var(--muted);font-size:13px;padding:12px 0;text-align:center}
+.section-title{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 8px;text-transform:uppercase;letter-spacing:0.4px}
+.sep{height:1px;background:var(--line);margin:12px 0}
+.small{font-size:12px;color:var(--mixed, var(--muted))}
+label{display:block;font-size:12px;font-weight:600;color:var(--mixed, var(--muted));margin:8px 0 4px}
+input,select,textarea{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:50}
+input[type=checkbox]{width:auto}
+form.add-row{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;margin-top:10px}
+form.add-row input{flex:1 1 140px;min-width:0}
+form.add-row button{flex:none}
+
+/* dialog */
+dialog{border:1px solid var(--line);border-radius:10px;background:#fff;padding:18px;width:min(420px,90vw)}
+dialog::backdrop{background:rgba(0,0,0,0.4)}
+dialog h2{font-size:16px;margin:0 0 12px}
+.dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+
+@media (max-width:900px){
+  .board{grid-template-columns:1fr}
+  .topbar{flex-direction:column;align-items:stretch}
+  .event-date{flex:1 1 auto}
 }
 </style>
 </head>
 <body>
-<script>
-window.WORKSPACE_STARTER = {
-  "links": {
-    "forms": {"label": "Google Forms", "url": "", "created": 1},
-    "sheets": {"label": "Google Sheets", "url": "", "created": 2}
-  },
-  "ideas": {
-    "i1": {"text": "Post for xyz inspiration", "stage": "idea", "people": [], "created": 3},
-    "i2": {"text": "Post like this", "stage": "idea", "people": [], "created": 4},
-    "i3": {"text": "Getting one onboard", "stage": "idea", "people": [], "created": 5}
-  },
-  "sectors": {
-    "core": {"name": "Core team", "created": 6},
-    "Marketing": {"name": "Marketing", "created": 7},
-    "Creativity": {"name": "Creativity", "created": 8},
-    "Editing": {"name": "Editing", "created": 9},
-    "Other": {"name": "Other", "created": 10}
-  },
-  "types": {
-    "Post": {"name": "Post", "people": [], "created": 11},
-    "Ad": {"name": "Ad", "people": [], "created": 12},
-    "Market": {"name": "Market", "people": [], "created": 13}
-  },
-  "statuses": {
-    "todo": {"name": "Not started", "done": false, "created": 14},
-    "working": {"name": "Working", "done": false, "created": 15},
-    "review": {"name": "In review", "done": false, "created": 16},
-    "done": {"name": "Done", "done": true, "created": 17}
-  },
-  "people": {
-    "farhan": {"name": "Farhan", "group": "Core team", "area": "Other", "created": 18},
-    "shreya": {"name": "Shreya", "group": "Core team", "area": "Other", "created": 19},
-    "anvesha": {"name": "Anvesha", "group": "Core team", "area": "Other", "created": 20},
-    "abc": {"name": "ABC", "group": "Intern", "area": "Marketing", "created": 21},
-    "fgh": {"name": "FGH", "group": "Intern", "area": "Creativity", "created": 22},
-    "mno": {"name": "MNO", "group": "Intern", "area": "Editing", "created": 23},
-    "cmn": {"name": "CMN", "group": "Intern", "area": "Other", "created": 24}
-  },
-  "tasks": {
-    "t1": {"title": "Post", "type": "Post", "who": ["abc"], "due": "2026-12-18T11:30:00.000Z", "brief": "", "workUrl": "", "done": false, "created": 25},
-    "t2": {"title": "Ad", "type": "Ad", "who": ["cmn"], "due": "2026-12-18T11:30:00.000Z", "brief": "", "workUrl": "", "done": false, "created": 26}
-  },
-  "meta": {"workspace": {"driveUrl": ""}, "notes": {"text": "1. All the teaching\n2. Personal branding\n3. "}}
-};
-</script>
 
-<div class="wrap">
-  <header class="top">
+<div class="topbar">
+  <div class="brand">
     <div>
-      <h1 id="workspaceTitle">Workshop workspace</h1>
-      <p id="stats">Loading your work…</p>
+      <h1>Event Workspace</h1>
+      <p class="sub" id="eventSub">Switch between events — each opens in the same notebook format</p>
     </div>
-    <p id="sync">Connecting…</p>
-  </header>
+  </div>
 
-  <main class="board">
-    <section class="card" id="notesCard">
-      <div class="head"><h2 id="notesTitle">Workshop notes</h2><span class="count" id="noteState" role="status"></span></div>
-      <textarea id="notes" aria-label="Workshop notes" maxlength="60000" disabled
-        placeholder="Type everything here: notes, ideas, plans and what we are going to do."></textarea>
-    </section>
+  <div class="event-name">
+    <span class="editable" id="eventName" contenteditable="true" placeholder="Event name">Workshop</span>
+  </div>
 
-    <div id="peopleCol">
-      <section class="card">
-        <div class="head"><h2>Links</h2><button class="edit" id="addLink" type="button">Add link</button></div>
-        <ul id="links"></ul>
-      </section>
-      <section class="card">
-        <div class="head"><h2>Team</h2><button class="edit" id="addSector" type="button">+ Add sector</button></div>
-        <div id="sectors"></div>
-      </section>
-    </div>
+  <div class="event-date">
+    <input type="text" id="eventDate" placeholder="Date &amp; time (e.g. 18 Dec, 5 pm)">
+  </div>
 
-    <section class="card" id="flowCard">
-      <div class="flow">
-        <div class="lane">
-          <h2>Ideas</h2><p class="sub">Anything worth trying</p>
-          <ul id="ideas"></ul>
-          <form class="add edit" id="ideaForm">
-            <input id="newIdea" aria-label="New idea" placeholder="New idea" autocomplete="off">
-            <button>Add</button>
-          </form>
-        </div>
-        <div class="lane">
-          <h2>Execution</h2><p class="sub">People needed here</p>
-          <ul id="execution"></ul>
-        </div>
-        <div class="lane">
-          <h2>Tasks</h2><p class="sub">Who is working on what</p>
-          <ul id="buckets"></ul>
-          <button class="add-new edit" id="addType" type="button">+ Add task type</button>
-        </div>
-      </div>
-    </section>
+  <div class="links">
+    <span class="link-chip"><strong>Forms:</strong> <input id="linkForms" type="text" placeholder="Google Forms link"></span>
+    <span class="link-chip"><strong>Sheets:</strong> <input id="linkSheets" type="text" placeholder="Google Sheets link"></span>
+  </div>
 
-    <section class="card" id="assignedCard">
-      <div class="head">
-        <h2>Task assigned</h2>
-        <div class="chips">
-          <button class="edit" id="customToggle" type="button" aria-expanded="false" aria-controls="custom">Customize</button>
-          <button id="docxAll" type="button">Open as .docx</button>
-        </div>
-      </div>
-      <div class="custom edit" id="custom" hidden>
-        <h3>Task types</h3><div class="chips" id="cTypes"></div>
-        <h3>Statuses</h3><div class="chips" id="cStatuses"></div>
-        <h3>Extra details on each task</h3><div class="chips" id="cFields"></div>
-      </div>
-      <div class="filters chips" id="filters"></div>
-      <ul id="tasks"></ul>
-      <button class="solid edit" id="addTask" type="button">Assign a task</button>
-      <div class="drive">
-        <h3>Work uploaded → Google Drive</h3>
-        <p class="sub" id="driveNote"></p>
-        <div class="chips" id="drive"></div>
-      </div>
-    </section>
-  </main>
+  <div class="event-pills" id="eventPills"></div>
+  <button class="new-event" id="btnNewEvent">+ New event</button>
+  <div class="sync" id="sync">Auto-saving to browser</div>
 </div>
 
-<dialog id="dlg" aria-labelledby="dlgTitle">
-  <form id="dlgForm" novalidate>
-    <h2 id="dlgTitle"></h2>
-    <div id="dlgFields"></div>
-    <div class="dfoot">
-      <button type="button" class="danger" id="dlgDelete">Delete</button>
-      <button type="button" class="quiet" id="dlgCancel">Cancel</button>
-      <button class="solid">Save</button>
+<div class="wrap">
+  <div class="board">
+    <!-- LEFT COLUMN: Notes + Ideas -->
+    <div class="col">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>What we will teach</h2>
+            <p class="small">Big note area — write long paragraphs, anything</p>
+          </div>
+          <span class="readmore" id="btnReadMore">Read more</span>
+        </div>
+        <div class="card-body notes-wrap">
+          <div id="notesDisplay" class="note-display" contenteditable="true"></div>
+          <textarea id="notesText" hidden></textarea>
+          <div class="notes-actions">
+            <button class="inline" id="btnEditNotes">✎ Edit notes</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Ideas</h2></div>
+        <div class="card-body">
+          <p class="small">Anyone can drop post, ad, or marketing ideas here</p>
+          <ul id="ideasList"></ul>
+          <form class="add-row" id="ideaForm">
+            <input id="ideaInput" type="text" placeholder="Add an idea…">
+            <button class="solid" type="submit">Add</button>
+          </form>
+        </div>
+      </div>
     </div>
-  </form>
+
+    <!-- RIGHT COLUMN: Execution, People, Roles, Tasks, Drive -->
+    <div class="col">
+      <div class="card">
+        <div class="card-head"><h2>Execution</h2></div>
+        <div class="card-body">
+          <p class="small">Ideas tagged with people involved</p>
+          <table id="execTable">
+            <thead><tr><th style="width:48%">Idea</th><th style="width:34%">People involved</th><th style="width:18%">Tag</th></tr></thead>
+            <tbody id="execBody"></tbody>
+          </table>
+          <div class="actions" style="margin-top:10px">
+            <button class="ghost" id="btnAddExec">+ Add row</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="card">
+        <div class="card-head"><h2>Main people</h2></div>
+        <div class="card-body">
+          <div class="chips" id="mainPeople"></div>
+          <div class="actions" style="margin-top:8px">
+            <input id="mainPersonInput" type="text" placeholder="Name (e.g. Farhan)">
+            <button class="add" id="btnAddMainPerson">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Team roles</h2></div>
+        <div class="card-body">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div><strong style="font-size:12px;color:var(--muted)">Interns / Marketing / Creative / Editor</strong></div>
+            <div class="chips" id="rolesChips"></div>
+          </div>
+          <div class="actions" style="margin-top:8px">
+            <input id="roleInput" type="text" placeholder="Name + role (e.g. ABC – Marketing)">
+            <button class="add" id="btnAddRole">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="card">
+        <div class="card-head"><h2>Task assigned</h2></div>
+        <div class="card-body">
+          <table id="taskTable">
+            <thead><tr><th style="width:26%">Name</th><th style="width:44%">Task</th><th style="width:22%">Deadline</th><th style="width:8%"></th></tr></thead>
+            <tbody id="taskBody"></tbody>
+          </table>
+          <form class="add-row" id="taskForm">
+            <input id="taskNameInput" type="text" placeholder="Name">
+            <input id="taskDescInput" type="text" placeholder="Task (post / ad / market)">
+            <input id="taskTimeInput" type="text" placeholder="Deadline (5 pm, 12 pm)">
+            <button class="solid" type="submit">Assign</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Google Drive</h2></div>
+        <div class="card-body">
+          <p class="small">Link where all published work goes</p>
+          <div class="actions" style="margin-bottom:8px">
+            <input id="driveInput" type="text" placeholder="https://drive.google.com/…">
+            <button class="solid" id="btnSetDrive">Set link</button>
+          </div>
+          <p id="driveDisplay" class="small" style="word-break:break-all"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <h2 id="dlgTitle">Edit</h2>
+  <div id="dlgFields"></div>
+  <div class="dialog-actions">
+    <button type="button" class="del" id="dlgDelete">Delete</button>
+    <button type="button" id="dlgCancel">Cancel</button>
+    <button type="button" class="solid" id="dlgSave">Save</button>
+  </div>
 </dialog>
-<div id="toast" role="status" hidden></div>
+
+<div class="toast" id="toast" hidden></div>
 
 <script>
-(() => {
-'use strict';
+/* ---------- state ---------- */
+const STORAGE_KEY = 'workspace-events-v2';
+const DEFAULT_EVENTS = {
+  workshop: { name: 'Workshop', date: '', notes: '', ideas: [], execution: [], mainPeople: [], roles: [], tasks: [], driveUrl: '', linkForms: '', linkSheets: '', created: Date.now() },
+  openmic:  { name: 'Open Mic',  date: '', notes: '', ideas: [], execution: [], mainPeople: [], roles: [], tasks: [], driveUrl: '', linkForms: '', linkSheets: '', created: Date.now() },
+};
+let events = {};
+let currentId = 'workshop';
 
-/* ---------- state ----------
-   Everything you can customize (sectors, task types, statuses, extra details) is data, not code. */
-const COLLECTIONS = ['links', 'ideas', 'people', 'sectors', 'types', 'statuses', 'fields', 'tasks', 'meta'];
-const LOCAL_KEY = 'workshop-workspace-v1';
-const state = Object.fromEntries(COLLECTIONS.map(c => [c, {}]));
-const view = { type: '', person: '', showDone: false };
-let store = null;
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){ events = JSON.parse(raw); }
+    else { events = { ...DEFAULT_EVENTS }; save(); }
+  }catch(e){ events = { ...DEFAULT_EVENTS }; save(); }
+  for(const [k,v] of Object.entries(DEFAULT_EVENTS)){
+    if(!events[k]) events[k] = { ...v, created: Date.now() };
+  }
+}
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+}
+function cur(){ return events[currentId]; }
 
+/* ---------- ui helpers ---------- */
 const $ = id => document.getElementById(id);
-const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const list = c => Object.entries(state[c]).map(([id, d]) => ({ ...d, id }))
-  .sort((a, b) => (a.created || 0) - (b.created || 0) || a.id.localeCompare(b.id));
-const meta = () => state.meta.workspace || {};
-const nameIn = (c, id) => (state[c][id] || {}).name || '';
-const personName = id => nameIn('people', id);
-const names = ids => (ids || []).map(personName).filter(Boolean).join(', ') || 'Unassigned';
-const typeName = id => nameIn('types', id) || 'Task';
-const sectorOf = p => p.sector || (p.group === 'Core team' ? 'core' : p.area || 'Other');
-const statusId = t => t.status || (t.done ? 'done' : 'todo');
-const isDone = t => !!(state.statuses[statusId(t)] || {}).done;
-const options = c => list(c).map(x => [x.id, x.name]);
-
-function h(tag, props = {}, ...kids) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (v === false || v == null) continue;
-    if (k === 'class') el.className = v;
-    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else if (k in el && typeof v !== 'string') el[k] = v;
-    else el.setAttribute(k, v);
-  }
-  el.append(...kids.filter(k => k != null && k !== false));
-  return el;
-}
-const button = (label, onclick, props = {}) => h('button', { type: 'button', onclick, ...props }, label);
-const fill = (id, nodes, emptyText) =>
-  $(id).replaceChildren(...(nodes.length ? nodes : emptyText ? [h('li', { class: 'empty' }, emptyText)] : []));
-
-function safeUrl(raw) {
-  let s = String(raw || '').trim();
-  if (!s) return '';
-  if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = 'https://' + s;
-  s = s.replace(/^http:/i, 'https:');
-  try { const u = new URL(s); return u.protocol === 'https:' && u.hostname.includes('.') ? u.href : ''; }
-  catch { return ''; }
+const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  setTimeout(()=>{ t.hidden = true; }, 2500);
 }
 
-const formatDue = iso => new Date(iso).toLocaleString('en-IN',
-  { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
-const toInput = iso => {
-  if (!iso) return '';
-  const d = new Date(iso), p = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-};
-
-function timeLeft(t) {
-  if (isDone(t)) return null;
-  if (t.workUrl) return ['Work submitted', ''];
-  if (!t.due) return null;
-  const ms = new Date(t.due) - Date.now();
-  const hours = Math.floor(Math.abs(ms) / 36e5);
-  const span = hours >= 48 ? Math.floor(hours / 24) + ' days' : hours >= 1 ? hours + ' h' : 'under 1 h';
-  if (ms < 0) return ['Overdue by ' + span, 'crit'];
-  return [span + ' left', ms < 48 * 36e5 ? 'warn' : ''];
-}
-
-let toastTimer;
-function toast(message) {
-  const el = $('toast');
-  el.textContent = message; el.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, 3500);
-}
-
-function ready(message) {
-  document.body.classList.remove('loading');
-  $('notes').disabled = false;
-  $('notes').readOnly = document.body.classList.contains('ro');
-  $('sync').textContent = document.body.classList.contains('ro') ? 'View only' : message;
-}
-
-function localStore(message) {
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(LOCAL_KEY)); } catch {}
-  const starter = window.WORKSPACE_STARTER || {};
-  COLLECTIONS.forEach(c => { state[c] = { ...((saved && saved[c]) || starter[c] || {}) }; });
-  const persist = () => {
-    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); }
-    catch { toast('This browser is blocking storage, so changes will be lost on reload.'); }
-  };
-  ready(message);
-  return {
-    async set(c, id, doc) { state[c][id] = doc; persist(); render(); },
-    async remove(c, id) { delete state[c][id]; persist(); render(); }
-  };
-}
-
-async function write(action) {
-  try { await action(); return true; }
-  catch (e) {
-    toast(e && e.code === 'quota_exceeded' ? 'Storage is full. Delete old tasks and try again.'
-      : 'That didn’t save. Check your access and try again.');
-    return false;
+/* ---------- render event list ---------- */
+function renderEventList(){
+  const container = $('#eventPills');
+  container.innerHTML = '';
+  for(const [id, ev] of Object.entries(events)){
+    const pill = document.createElement('button');
+    pill.className = 'event-pill' + (id === currentId ? ' active' : '');
+    pill.textContent = esc(ev.name);
+    pill.onclick = () => { currentId = id; renderAll(); };
+    container.appendChild(pill);
   }
 }
-const save = (c, id, doc) => write(() => { const { id: _drop, ...body } = doc; return store.set(c, id, body); });
-const remove = (c, id) => write(() => store.remove(c, id));
-const create = (c, doc) => save(c, newId(), { ...doc, created: Date.now() });
-const canWrite = () => !document.body.classList.contains('ro') && !document.body.classList.contains('loading');
 
-let noteDirty = false, noteSaving = false, noteTimer;
-async function saveNotes() {
-  clearTimeout(noteTimer);
-  if (!noteDirty || noteSaving || !canWrite()) return;
-  const text = $('notes').value;
-  noteSaving = true;
-  $('noteState').textContent = 'Saving…';
-  const ok = await save('meta', 'notes', { text });
-  noteSaving = false;
-  if (!ok) { $('noteState').textContent = 'Not saved. Copy your text somewhere safe.'; return; }
-  if ($('notes').value !== text) return saveNotes();
-  noteDirty = false;
-  $('noteState').textContent = 'Saved';
+/* ---------- render all ---------- */
+function renderAll(){
+  const ev = cur();
+  $('#eventName').textContent = ev.name;
+  $('#eventSub').textContent = 'Workspace for ' + esc(ev.name);
+  $('#eventDate').value = ev.date || '';
+  $('#linkForms').value = ev.linkForms || '';
+  $('#linkSheets').value = ev.linkSheets || '';
+  renderEventList();
+
+  // Notes
+  const notesDisplay = $('#notesDisplay');
+  notesDisplay.innerHTML = ev.notes ? esc(ev.notes).replace(/\n/g, '<br>') : '';
+  notesDisplay.contentEditable = false;
+
+  // Ideas
+  const ideasList = $('#ideasList');
+  ideasList.innerHTML = '';
+  ev.ideas.forEach((idea, i) => {
+    const li = document.createElement('li');
+    li.className = 'item';
+    li.innerHTML = `
+      <span class="text inline" data-idx="${i}" data-kind="idea">${esc(idea.text)}</span>
+      <button class="del" data-idx="${i}" data-kind="removeIdea">×</button>
+    `;
+    ideasList.appendChild(li);
+  });
+
+  // Execution
+  const tbody = $('#execBody');
+  tbody.innerHTML = '';
+  ev.execution.forEach((row, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="text inline" data-idx="${i}" data-kind="execIdea">${esc(row.idea)}</span></td>
+      <td><div class="chips">${(row.people||[]).map((p, pi)=>`<span class="chip"><span class="name inline" data-idx="${i}" data-pi="${pi}" data-kind="execPerson">${esc(p)}</span> <span class="del" data-idx="${i}" data-pi="${pi}" data-kind="removeExecPerson">×</span></span>`).join('')}</div> <button class="ghost inline" data-idx="${i}" data-kind="addExecPerson">+ person</button></td>
+      <td><span class="text inline" data-idx="${i}" data-kind="execTag">${esc(row.tag||'')}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Main people
+  const mp = $('#mainPeople');
+  mp.innerHTML = '';
+  ev.mainPeople.forEach((p, i) => {
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.innerHTML = `<span class="name inline" data-idx="${i}" data-kind="mainPerson">${esc(p)}</span> <span class="del" data-idx="${i}" data-kind="removeMainPerson">×</span>`;
+    mp.appendChild(chip);
+  });
+
+  // Roles
+  const roles = $('#rolesChips');
+  roles.innerHTML = '';
+  ev.roles.forEach((r, i) => {
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.innerHTML = `<span class="name inline" data-idx="${i}" data-kind="role">${esc(r)}</span> <span class="del" data-idx="${i}" data-kind="removeRole">×</span>`;
+    roles.appendChild(chip);
+  });
+
+  // Tasks
+  const tb = $('#taskBody');
+  tb.innerHTML = '';
+  ev.tasks.forEach((t, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="name inline" data-idx="${i}" data-kind="taskName">${esc(t.name)}</span></td>
+      <td><span class="text inline" data-idx="${i}" data-kind="taskDesc">${esc(t.task)}</span></td>
+      <td><span class="time inline" data-idx="${i}" data-kind="taskTime">${esc(t.time)}</span></td>
+      <td><button class="del" data-idx="${i}" data-kind="removeTask">×</button></td>
+    `;
+    tb.appendChild(tr);
+  });
+
+  // Drive
+  $('#driveInput').value = ev.driveUrl || '';
+  const dd = $('#driveDisplay');
+  if(ev.driveUrl){
+    dd.innerHTML = `<a href="${ev.driveUrl}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">Open Google Drive ↗</a>`;
+  } else {
+    dd.textContent = 'No drive link set yet.';
+  }
+
+  $('#sync').textContent = 'Auto-saving to browser';
 }
-$('notes').addEventListener('input', () => {
-  noteDirty = true;
-  $('noteState').textContent = 'Typing…';
-  clearTimeout(noteTimer);
-  noteTimer = setTimeout(saveNotes, 900);
+
+/* ---------- inline editing ---------- */
+// Generic: click an element with data-kind to edit inline
+document.body.addEventListener('click', e => {
+  const target = e.target;
+  const kind = target.dataset.kind;
+  if(!kind) return;
+
+  const idx = Number(target.dataset.idx);
+  const ev = cur();
+
+  if(kind === 'editNotes'){
+    const el = $('#notesText');
+    const disp = $('#notesDisplay');
+    el.value = ev.notes;
+    el.hidden = false; disp.hidden = true;
+    el.focus();
+    $('#btnEditNotes').textContent = '✔ Done';
+    $('#btnEditNotes').dataset.state = 'editing';
+    return;
+  }
+  if(kind === 'doneNotes'){
+    const el = $('#notesText');
+    const disp = $('#notesDisplay');
+    ev.notes = el.value;
+    save();
+    disp.innerHTML = ev.notes ? esc(ev.notes).replace(/\n/g, '<br>') : '';
+    el.hidden = true; disp.hidden = false;
+    $('#btnEditNotes').textContent = '✎ Edit notes';
+    delete $('#btnEditNotes').dataset.state;
+    renderAll();
+    return;
+  }
+
+  // Text field inline edit -> replace with input
+  const inputEdit = (el, field, saveCb) => {
+    const input = document.createElement('input');
+    input.className = 'inline-input';
+    input.value = el.textContent;
+    input.style.cssText = 'font:inherit;border:1px solid var(--accent);border-radius:4px;padding:2px 6px;outline:none;width:100%;min-width:0';
+    el.replaceWith(input);
+    input.focus();
+    const finish = () => {
+      const val = input.value.trim();
+      if(field) ev[field] = val;
+      if(saveCb) saveCb(val);
+      save();
+      renderAll();
+    };
+    input.addEventListener('blur', finish);
+    input.addEventListener('keydown', e2 => { if(e2.key === 'Enter'){ e2.preventDefault(); finish(); } });
+  };
+
+  if(kind === 'idea'){
+    inputEdit(target, null, val => { ev.ideas[idx].text = val; });
+    return;
+  }
+  if(kind === 'execIdea'){
+    inputEdit(target, null, val => { ev.execution[idx].idea = val; });
+    return;
+  }
+  if(kind === 'execTag'){
+    inputEdit(target, null, val => { ev.execution[idx].tag = val; });
+    return;
+  }
+  if(kind === 'execPerson'){
+    inputEdit(target, null, val => { ev.execution[idx].people = ev.execution[idx].people || []; ev.execution[idx].people[idx === undefined ? 0 : Number(target.dataset.pi)] = val; });
+    return;
+  }
+  if(kind === 'addExecPerson'){
+    ev.execution[idx].people = ev.execution[idx].people || [];
+    ev.execution[idx].people.push('');
+    save();
+    renderAll();
+    setTimeout(()=>{
+      const chips = tbody.rows[idx].querySelector('.chips');
+      const last = chips.lastElementChild;
+      if(last) last.querySelector('.name').click();
+    }, 50);
+    return;
+  }
+  if(kind === 'removeExecPerson'){
+    ev.execution[idx].people = (ev.execution[idx].people||[]).filter((_,pi)=>pi !== Number(target.dataset.pi));
+    save(); renderAll();
+    return;
+  }
+  if(kind === 'mainPerson'){
+    inputEdit(target, null, val => { ev.mainPeople[idx] = val; });
+    return;
+  }
+  if(kind === 'role'){
+    inputEdit(target, null, val => { ev.roles[idx] = val; });
+    return;
+  }
+  if(kind === 'taskName'){
+    inputEdit(target, null, val => { ev.tasks[idx].name = val; });
+    return;
+  }
+  if(kind === 'taskDesc'){
+    inputEdit(target, null, val => { ev.tasks[idx].task = val; });
+    return;
+  }
+  if(kind === 'taskTime'){
+    inputEdit(target, null, val => { ev.tasks[idx].time = val; });
+    return;
+  }
+
+  // Remove actions
+  if(kind === 'removeIdea'){ ev.ideas.splice(idx,1); save(); renderAll(); return; }
+  if(kind === 'removeMainPerson'){ ev.mainPeople.splice(idx,1); save(); renderAll(); return; }
+  if(kind === 'removeRole'){ ev.roles.splice(idx,1); save(); renderAll(); return; }
+  if(kind === 'removeTask'){ ev.tasks.splice(idx,1); save(); renderAll(); return; }
 });
-$('notes').addEventListener('blur', saveNotes);
-document.addEventListener('visibilitychange', () => { if (document.hidden) saveNotes(); });
 
-let editing = null;
-function openEditor({ title, fields, onSave, onDelete }) {
-  editing = { fields, onSave, onDelete };
-  $('dlgTitle').textContent = title;
-  $('dlgFields').replaceChildren(...fields.map(f => {
-    const id = 'f-' + f.key;
-    if (f.type === 'people') {
-      const people = list('people');
-      return h('fieldset', {}, h('legend', {}, f.label),
-        ...(people.length ? people.map(p => h('label', { class: 'pick' },
-          h('input', { type: 'checkbox', name: f.key, value: p.id, checked: (f.value || []).includes(p.id) }), p.name))
-          : [h('span', { class: 'empty' }, 'Add people in the Team box first.')]));
-    }
-    if (f.type === 'check') {
-      return h('label', { class: 'pick' }, h('input', { type: 'checkbox', id, checked: !!f.value }), f.label);
-    }
-    let input;
-    if (f.type === 'select') {
-      input = h('select', { id }, ...f.options.map(o => {
-        const [value, label] = Array.isArray(o) ? o : [o, o || '—'];
-        return h('option', { value }, label);
-      }));
-    } else if (f.type === 'textarea') input = h('textarea', { id, rows: '4' });
-    else input = h('input', { id, type: f.type || 'text', autocomplete: 'off' });
-    input.value = f.value || '';
-    return h('div', {}, h('label', { for: id }, f.label), input);
-  }));
-  $('dlgDelete').hidden = !onDelete;
-  $('dlgDelete').textContent = 'Delete';
-  $('dlg').showModal();
-}
-
-$('dlgCancel').onclick = () => $('dlg').close();
-$('dlgDelete').onclick = () => {
-  const b = $('dlgDelete');
-  if (b.textContent === 'Delete') { b.textContent = 'Press again to delete'; return; }
-  $('dlg').close(); editing.onDelete();
+// Notes edit toggle
+let notesEditing = false;
+$('#btnEditNotes').onclick = () => {
+  const el = $('#notesText');
+  const disp = $('#notesDisplay');
+  if(!notesEditing){
+    el.value = cur().notes;
+    el.hidden = false; disp.hidden = true;
+    el.focus();
+    $('#btnEditNotes').textContent = '✔ Done';
+    notesEditing = true;
+  } else {
+    cur().notes = el.value;
+    save();
+    disp.innerHTML = cur().notes ? esc(cur().notes).replace(/\n/g, '<br>') : '';
+    el.hidden = true; disp.hidden = false;
+    $('#btnEditNotes').textContent = '✎ Edit notes';
+    notesEditing = false;
+    renderAll();
+  }
 };
-$('dlgForm').onsubmit = async e => {
+$('#notesText').addEventListener('blur', () => {
+  if(notesEditing){
+    cur().notes = $('#notesText').value;
+    save();
+    $('#notesDisplay').innerHTML = cur().notes ? esc(cur().notes).replace(/\n/g, '<br>') : '';
+    $('#notesText').hidden = true; $('#notesDisplay').hidden = false;
+    $('#btnEditNotes').textContent = '✎ Edit notes';
+    notesEditing = false;
+    renderAll();
+  }
+});
+
+// Read more toggle
+let notesExpanded = false;
+$('#btnReadMore').onclick = () => {
+  const disp = $('#notesDisplay');
+  const ev = cur();
+  notesExpanded = !notesExpanded;
+  if(notesExpanded){
+    disp.style.maxHeight = 'none';
+    $('#btnReadMore').textContent = 'Read less';
+  } else {
+    disp.style.maxHeight = '220px';
+    disp.style.overflow = 'auto';
+    $('#btnReadMore').textContent = 'Read more';
+  }
+};
+// initial read more state
+$('#notesDisplay').style.maxHeight = '220px';
+$('#notesDisplay').style.overflow = 'auto';
+
+// Ideas form
+$('#ideaForm').onsubmit = e => {
   e.preventDefault();
-  const out = {};
-  for (const f of editing.fields) {
-    if (f.type === 'people') {
-      out[f.key] = [...$('dlgFields').querySelectorAll(`input[name="${f.key}"]:checked`)].map(i => i.value);
-      continue;
-    }
-    if (f.type === 'check') { out[f.key] = $('f-' + f.key).checked; continue; }
-    const value = $('f-' + f.key).value.trim();
-    if (f.required && !value) { toast(f.label + ' is empty.'); return; }
-    if (f.type === 'url' && value && !safeUrl(value)) { toast('That doesn’t look like a web link.'); return; }
-    out[f.key] = f.type === 'url' ? safeUrl(value) : value;
-  }
-  $('dlg').close();
-  await editing.onSave(out);
+  const input = $('#ideaInput'); const text = input.value.trim();
+  if(!text) return;
+  cur().ideas.push({ text }); input.value = ''; save(); renderAll();
 };
 
-function editItem(collection, item, what, fields, blocked) {
-  openEditor({
-    title: (item ? 'Edit ' : 'Add ') + what,
-    fields: fields.map(f => ({ ...f, value: item ? item[f.key] : f.value })),
-    onSave: v => item ? save(collection, item.id, { ...item, ...v }) : create(collection, v),
-    onDelete: item && (() => {
-      const reason = blocked && blocked(item);
-      if (reason) return toast(reason);
-      return remove(collection, item.id);
-    })
-  });
-}
-const NAME = { key: 'name', label: 'Name', required: true };
-const inUse = (matches, what) => {
-  const n = list('tasks').filter(matches).length;
-  return n ? `${n} ${n === 1 ? 'task uses' : 'tasks use'} this ${what}. Change ${n === 1 ? 'it' : 'them'} first.` : '';
+// Execution add row
+$('#btnAddExec').onclick = () => {
+  const idea = prompt('Idea:');
+  if(idea === null) return;
+  const tag = prompt('Tag (optional):');
+  cur().execution.push({ idea: idea.trim(), tag: (tag||'').trim(), people: [] }); save(); renderAll();
 };
 
-const editLink = l => editItem('links', l, 'link',
-  [{ key: 'label', label: 'Name', required: true }, { key: 'url', label: 'Link', type: 'url' }]);
-const editSector = s => editItem('sectors', s, 'sector', [NAME],
-  x => list('people').some(p => sectorOf(p) === x.id) ? 'Move or delete the people in this sector first.' : '');
-const editType = t => editItem('types', t, 'task type',
-  [NAME, { key: 'people', label: 'Who works on this', type: 'people' }],
-  x => list('types').length < 2 ? 'Keep at least one task type.' : inUse(task => task.type === x.id, 'type'));
-const editStatus = s => editItem('statuses', s, 'status',
-  [NAME, { key: 'done', label: 'This status means the task is finished', type: 'check' }],
-  x => list('statuses').length < 2 ? 'Keep at least one status.' : inUse(task => statusId(task) === x.id, 'status'));
-const editField = f => editItem('fields', f, 'extra detail',
-  [NAME, { key: 'kind', label: 'Answer', type: 'select', options: ['Text', 'Yes / No'], value: 'Text' }]);
+// Main people add
+$('#btnAddMainPerson').onclick = () => {
+  const input = $('#mainPersonInput'); const v = input.value.trim();
+  if(!v) return; cur().mainPeople.push(v); input.value = ''; save(); renderAll();
+};
 
-function editPerson(p, sector) {
-  if (!list('sectors').length) return toast('Add a sector first.');
-  openEditor({
-    title: p ? 'Edit person' : 'Add person',
-    fields: [{ key: 'name', label: 'Name', value: p && p.name, required: true },
-             { key: 'sector', label: 'Sector', type: 'select', options: options('sectors'), value: p ? sectorOf(p) : sector }],
-    onSave: v => p ? save('people', p.id, { ...p, ...v }) : create('people', v),
-    onDelete: p && (() => { if (view.person === p.id) view.person = ''; return remove('people', p.id); })
-  });
-}
+// Roles add
+$('#btnAddRole').onclick = () => {
+  const input = $('#roleInput'); const v = input.value.trim();
+  if(!v) return; cur().roles.push(v); input.value = ''; save(); renderAll();
+};
 
-const editIdea = i => openEditor({
-  title: i.stage === 'execution' ? 'Plan this idea' : 'Edit idea',
-  fields: [{ key: 'text', label: 'Idea', value: i.text, required: true },
-           { key: 'people', label: 'People needed', type: 'people', value: i.people }],
-  onSave: v => save('ideas', i.id, { ...i, ...v }), onDelete: () => remove('ideas', i.id)
-});
-
-function editTask(t, preset = {}, after) {
-  const types = list('types');
-  if (!types.length) return toast('Add a task type first.');
-  const d = t || preset, extra = d.extra || {}, custom = list('fields');
-  openEditor({
-    title: t ? 'Edit task' : 'Assign a task',
-    fields: [
-      { key: 'title', label: 'Task', value: d.title, required: true },
-      { key: 'type', label: 'Type', type: 'select', options: options('types'), value: d.type || types[0].id },
-      { key: 'who', label: 'Assign to', type: 'people', value: d.who },
-      { key: 'due', label: 'Deadline', type: 'datetime-local', value: toInput(d.due) },
-      { key: 'status', label: 'Status', type: 'select', options: options('statuses'), value: t ? statusId(t) : (list('statuses')[0] || {}).id },
-      ...custom.map(f => ({ key: 'x_' + f.id, label: f.name, value: extra[f.id],
-        ...(f.kind === 'Yes / No' ? { type: 'select', options: ['', 'Yes', 'No'] } : {}) })),
-      { key: 'brief', label: 'Brief', type: 'textarea', value: d.brief },
-      { key: 'workUrl', label: 'Finished work (Google Drive link)', type: 'url', value: d.workUrl }
-    ],
-    onSave: async v => {
-      v.due = v.due ? new Date(v.due).toISOString() : '';
-      v.extra = { ...extra };
-      custom.forEach(f => { v.extra[f.id] = v['x_' + f.id]; delete v['x_' + f.id]; });
-      const ok = t ? await save('tasks', t.id, { ...t, ...v }) : await create('tasks', v);
-      if (ok && after) await after();
-    },
-    onDelete: t && (() => remove('tasks', t.id))
-  });
-}
-
-const addWorkLink = t => openEditor({
-  title: 'Add finished work',
-  fields: [{ key: 'workUrl', label: 'Google Drive link', type: 'url', value: t.workUrl, required: true }],
-  onSave: v => save('tasks', t.id, { ...t, ...v })
-});
-
-function render() {
-  if (view.type && !state.types[view.type]) view.type = '';
-  const tasks = list('tasks'), people = list('people'), ideas = list('ideas');
-  const open = tasks.filter(t => !isDone(t));
-  const overdue = open.filter(t => !t.workUrl && t.due && new Date(t.due) < Date.now()).length;
-  const review = open.filter(t => t.workUrl).length;
-  const next = open.filter(t => !t.workUrl && t.due && new Date(t.due) >= Date.now())
-    .sort((a, b) => a.due.localeCompare(b.due))[0];
-  $('stats').textContent = [
-    open.length + (open.length === 1 ? ' open task' : ' open tasks'),
-    overdue && overdue + ' overdue',
-    review && review + ' to review',
-    next && 'next deadline ' + formatDue(next.due)
-  ].filter(Boolean).join(' · ');
-
-  if (!noteDirty && document.activeElement !== $('notes')) $('notes').value = (state.meta.notes || {}).text || '';
-
-  fill('links', list('links').map(l => h('li', { class: 'row' },
-    safeUrl(l.url) ? h('a', { class: 'btn', href: safeUrl(l.url), target: '_blank', rel: 'noopener' }, l.label + ' ↗')
-      : h('span', {}, l.label + ' ', h('span', { class: 'count' }, '(no link yet)')),
-    button('Edit', () => editLink(l), { class: 'quiet edit' }))), 'No links yet.');
-
-  renderTeam(people, open);
-
-  fill('ideas', ideas.filter(i => (i.stage || 'idea') === 'idea').map(i => h('li', { class: 'item' },
-    button(i.text, () => canWrite() && editIdea(i), { class: 'text' }),
-    h('div', { class: 'acts edit' }, button('Execute →', () => save('ideas', i.id, { ...i, stage: 'execution' }))))),
-    'No ideas waiting.');
-
-  fill('execution', ideas.filter(i => i.stage === 'execution').map(i => h('li', { class: 'item' },
-    button(i.text, () => canWrite() && editIdea(i), { class: 'text' }),
-    h('div', {}, ...(i.people || []).map(personName).filter(Boolean).map(n => h('span', { class: 'tag' }, n))),
-    h('div', { class: 'acts edit' },
-      button('Pick people', () => editIdea(i)),
-      button('Make task →', () => editTask(null, { title: i.text, who: i.people },
-        () => save('ideas', i.id, { ...i, stage: 'tasked' }))),
-      button('Back', () => save('ideas', i.id, { ...i, stage: 'idea' }), { class: 'quiet' })))),
-    'Press “Execute” on an idea to plan it here.');
-
-  fill('buckets', list('types').map(type => {
-    const mine = tasks.filter(t => t.type === type.id);
-    const left = mine.filter(t => !isDone(t)), done = mine.length - left.length;
-    const working = [...new Set([...(type.people || []), ...left.flatMap(t => t.who || [])])].map(personName).filter(Boolean);
-    const progress = !mine.length ? 'No tasks yet' : !left.length ? 'All done ✓' : `${left.length} open, ${done} done`;
-    return h('li', { class: 'item bucket' + (view.type === type.id ? ' on' : '') },
-      h('div', { class: 'bucket-top' },
-        button(type.name, () => { view.type = view.type === type.id ? '' : type.id; render(); },
-          { class: 'text', 'aria-pressed': String(view.type === type.id) }),
-        button('✎', () => editType(type), { class: 'quiet edit', 'aria-label': 'Edit ' + type.name }),
-        button('+ New', () => editTask(null, { type: type.id, who: type.people }),
-          { class: 'add-new edit', 'aria-label': 'New ' + type.name + ' task' })),
-      h('p', { class: 'sub' }, progress),
-      h('p', { class: 'sub' }, working.length ? 'Working: ' + working.join(', ') : 'Nobody on it yet'));
-  }), 'No task types yet.');
-
-  const manage = (id, collection, edit, what) => $(id).replaceChildren(
-    ...list(collection).map(x => button(x.name + ' ✎', () => edit(x))),
-    button('+ Add ' + what, () => edit(null), { class: 'add-new' }));
-  manage('cTypes', 'types', editType, 'type');
-  manage('cStatuses', 'statuses', editStatus, 'status');
-  manage('cFields', 'fields', editField, 'detail');
-
-  renderTasks(tasks);
-
-  const driveUrl = safeUrl(meta().driveUrl);
-  $('driveNote').textContent = review ? review + ' waiting for your review' : 'Nothing waiting for review';
-  $('drive').replaceChildren(
-    ...(driveUrl ? [h('a', { class: 'btn', href: driveUrl, target: '_blank', rel: 'noopener' }, 'Open Drive folder ↗')] : []),
-    button(driveUrl ? 'Change' : 'Set folder link', () => openEditor({
-      title: 'Drive folder', fields: [{ key: 'driveUrl', label: 'Shared folder link', type: 'url', value: meta().driveUrl }],
-      onSave: v => save('meta', 'workspace', { ...meta(), ...v })
-    }), { class: 'edit' + (driveUrl ? ' quiet' : '') }));
-}
-
-function renderTeam(people, open) {
-  const chip = p => {
-    const n = open.filter(t => (t.who || []).includes(p.id)).length;
-    return h('span', { class: 'person' + (view.person === p.id ? ' on' : '') },
-      button(p.name, () => { view.person = view.person === p.id ? '' : p.id; render(); },
-        { class: 'text', title: 'Show only their tasks', 'aria-pressed': String(view.person === p.id) }),
-      n ? h('span', { class: 'count', title: n + ' open' }, String(n)) : null,
-      button('✎', () => editPerson(p), { class: 'quiet edit', 'aria-label': 'Edit ' + p.name }));
-  };
-  const block = (title, members, sector) => h('div', { class: 'sector' },
-    h('div', { class: 'sector-head' }, h('h3', {}, title),
-      sector ? button('✎', () => editSector(sector), { class: 'quiet edit', 'aria-label': 'Edit sector ' + title }) : null),
-    h('div', { class: 'chips' }, ...members.map(chip),
-      sector ? button('+ Add person', () => editPerson(null, sector.id), { class: 'add-new edit', 'aria-label': 'Add person to ' + title }) : null));
-  const lost = people.filter(p => !state.sectors[sectorOf(p)]);
-  $('sectors').replaceChildren(
-    ...list('sectors').map(s => block(s.name, people.filter(p => sectorOf(p) === s.id), s)),
-    ...(lost.length ? [block('No sector', lost)] : []));
-}
-
-const visibleTasks = tasks => tasks
-  .filter(t => (view.showDone || !isDone(t)) && (!view.type || t.type === view.type)
-    && (!view.person || (t.who || []).includes(view.person)))
-  .sort((a, b) => isDone(a) - isDone(b) || (a.due || '9').localeCompare(b.due || '9'));
-
-const extras = t => list('fields').map(f => (t.extra || {})[f.id] ? `${f.name}: ${t.extra[f.id]}` : '').filter(Boolean);
-
-function renderTasks(tasks) {
-  const toggle = (label, on, click) => button(label, () => { click(); render(); }, { 'aria-pressed': String(on) });
-  $('filters').replaceChildren(
-    toggle('All', !view.type && !view.person, () => { view.type = ''; view.person = ''; }),
-    ...list('types').map(type => toggle(type.name, view.type === type.id, () => { view.type = view.type === type.id ? '' : type.id; })),
-    ...(personName(view.person) ? [toggle(personName(view.person) + ' ✕', true, () => { view.person = ''; })] : []),
-    toggle('Show finished', view.showDone, () => { view.showDone = !view.showDone; }));
-
-  fill('tasks', visibleTasks(tasks).map(t => {
-    const left = timeLeft(t);
-    const select = h('select', { class: 'status' + (isDone(t) ? ' good' : ''), 'aria-label': 'Status of ' + t.title,
-      onchange: async e => {
-        const status = e.target.value;
-        e.target.blur();
-        if (await save('tasks', t.id, { ...t, status }) && (state.statuses[status] || {}).done && !view.showDone) {
-          toast('Marked finished. “Show finished” brings it back.');
-        }
-      } }, ...list('statuses').map(s => h('option', { value: s.id }, s.name)));
-    select.value = statusId(t);
-    return h('li', { class: 'task' + (isDone(t) ? ' done' : '') },
-      h('div', { class: 'who' }, names(t.who) + ' → ' + typeName(t.type)),
-      t.title !== typeName(t.type) ? h('div', {}, t.title) : null,
-      h('div', { class: 'due' }, t.due ? 'Till ' + formatDue(t.due) : 'No deadline',
-        left ? h('span', { class: 'pill ' + left[1] }, left[0]) : null),
-      extras(t).length ? h('div', { class: 'extra' }, extras(t).join(' · ')) : null,
-      h('div', { class: 'chips' }, select,
-        safeUrl(t.workUrl) ? h('a', { class: 'btn', href: safeUrl(t.workUrl), target: '_blank', rel: 'noopener' }, 'Open work ↗')
-          : button('Add work link', () => addWorkLink(t), { class: 'edit' }),
-        button('.docx', () => exportDocx([t], t.title), { class: 'quiet' }),
-        button('Edit', () => editTask(t), { class: 'quiet edit' })));
-  }), 'No tasks here. Press “Assign a task” to add one.');
-}
-
-const CRC = Array.from({ length: 256 }, (_, n) => {
-  for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1;
-  return n >>> 0;
-});
-function zip(files) {
-  const enc = new TextEncoder(), body = [], dir = [];
-  let offset = 0;
-  const record = (size, pairs) => {
-    const v = new DataView(new ArrayBuffer(size));
-    pairs.forEach(([at, val, bytes]) => bytes === 4 ? v.setUint32(at, val, true) : v.setUint16(at, val, true));
-    return new Uint8Array(v.buffer);
-  };
-  for (const [path, text] of files) {
-    const name = enc.encode(path), data = enc.encode(text);
-    const crc = (data.reduce((c, b) => CRC[(c ^ b) & 255] ^ (c >>> 8), 0xFFFFFFFF) ^ 0xFFFFFFFF) >>> 0;
-    body.push(record(30, [[0, 0x04034b50, 4], [4, 20], [6, 0x0800], [12, 0x21], [14, crc, 4], [18, data.length, 4], [22, data.length, 4], [26, name.length]]), name, data);
-    dir.push(record(46, [[0, 0x02014b50, 4], [4, 20], [6, 20], [8, 0x0800], [14, 0x21], [16, crc, 4], [20, data.length, 4], [24, data.length, 4], [28, name.length], [42, offset, 4]]), name);
-    offset += 30 + name.length + data.length;
-  }
-  const dirSize = dir.reduce((s, part) => s + part.length, 0);
-  const end = record(22, [[0, 0x06054b50, 4], [8, files.length], [10, files.length], [12, dirSize, 4], [16, offset, 4]]);
-  return new Blob([...body, ...dir, end], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
-}
-
-const xml = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
-  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const para = (text, size = 22, bold = false) => String(text).split('\n').map(line =>
-  `<w:p><w:pPr><w:spacing w:after="120"/></w:pPr><w:r><w:rPr>${bold ? '<w:b/>' : ''}<w:sz w:val="${size}"/></w:rPr><w:t xml:space="preserve">${xml(line)}</w:t></w:r></w:p>`).join('');
-
-function exportDocx(tasks, heading) {
-  if (!tasks.length) { toast('There are no tasks to export.'); return; }
-  let doc = para(heading, 32, true) + para('Exported ' + formatDue(new Date().toISOString()), 18);
-  tasks.forEach((t, i) => {
-    doc += para(`${i + 1}. ${names(t.who)} → ${typeName(t.type)}: ${t.title}`, 26, true)
-      + para('Deadline: ' + (t.due ? formatDue(t.due) : 'none'))
-      + para('Status: ' + (nameIn('statuses', statusId(t)) || 'none'))
-      + extras(t).map(line => para(line)).join('')
-      + (t.brief ? para('Brief: ' + t.brief) : '')
-      + (t.workUrl ? para('Work: ' + t.workUrl) : '');
-  });
-  const blob = zip([
-    ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
-    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
-    ['word/document.xml', `<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/2006/main"><w:body>${doc}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>`]
-  ]);
-  const filename = (heading.replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60) || 'Tasks') + '.docx';
-  downloadFile(filename, blob);
-}
-
-async function downloadFile(filename, blob) {
-  const a = h('a', { href: URL.createObjectURL(blob), download: filename });
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-}
-
-$('ideaForm').addEventListener('submit', async e => {
+// Task form
+$('#taskForm').onsubmit = e => {
   e.preventDefault();
-  const input = $('newIdea'), text = input.value.trim();
-  if (!text || !canWrite()) return;
-  input.value = '';
-  if (!await create('ideas', { text, stage: 'idea', people: [] })) input.value = text;
-});
-$('addLink').onclick = () => editLink(null);
-$('addSector').onclick = () => editSector(null);
-$('addType').onclick = () => editType(null);
-$('addTask').onclick = () => editTask(null);
-$('docxAll').onclick = () => exportDocx(visibleTasks(list('tasks')), 'Task assigned');
-$('customToggle').onclick = () => {
-  const panel = $('custom');
-  panel.hidden = !panel.hidden;
-  $('customToggle').setAttribute('aria-expanded', String(!panel.hidden));
+  const name = $('#taskNameInput').value.trim();
+  const task = $('#taskDescInput').value.trim();
+  const time = $('#taskTimeInput').value.trim();
+  if(!name || !task) return;
+  cur().tasks.push({ name, task, time });
+  $('#taskNameInput').value=''; $('#taskDescInput').value=''; $('#taskTimeInput').value='';
+  save(); renderAll();
 };
 
-document.body.classList.add('loading');
-(async () => {
-  store = localStore('Saved in this browser only');
-  render();
-  setInterval(() => { if (store && !$('dlg').open && document.activeElement.tagName !== 'SELECT') render(); }, 60000);
-})();
-})();
+// Top bar inline edits
+$('#eventName').addEventListener('blur', () => { cur().name = $('#eventName').textContent.trim() || 'Event'; save(); renderEventList(); });
+$('#eventDate').addEventListener('change', () => { cur().date = $('#eventDate').value; save(); });
+$('#eventDate').addEventListener('blur', () => { cur().date = $('#eventDate').value; save(); });
+$('#linkForms').addEventListener('change', () => { cur().linkForms = $('#linkForms').value; save(); });
+$('#linkForms').addEventListener('blur', () => { cur().linkForms = $('#linkForms').value; save(); });
+$('#linkSheets').addEventListener('change', () => { cur().linkSheets = $('#linkSheets').value; save(); });
+$('#linkSheets').addEventListener('blur', () => { cur().linkSheets = $('#linkSheets').value; save(); });
+
+// Drive
+$('#btnSetDrive').onclick = () => {
+  const v = $('#driveInput').value.trim();
+  cur().driveUrl = v; save(); renderAll();
+};
+
+// New event
+$('#btnNewEvent').onclick = () => {
+  const name = prompt('Event name:');
+  if(!name) return;
+  const id = name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'') || 'event';
+  const finalId = events[id] ? id + '-' + Date.now() : id;
+  events[finalId] = { name, date: '', notes: '', ideas: [], execution: [], mainPeople: [], roles: [], tasks: [], driveUrl: '', linkForms: '', linkSheets: '', created: Date.now() };
+  save();
+  currentId = finalId;
+  renderAll();
+};
+
+/* ---------- init ---------- */
+load();
+renderAll();
 </script>
 
 </body>
